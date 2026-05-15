@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="KanjiMaster.Application/KanjiMaster.Application.csproj" />
+  <Project Path="KanjiMaster.Domain/KanjiMaster.Domain.csproj" />
+  <Project Path="KanjiMaster.Infrastructure/KanjiMaster.Infrastructure.csproj" />
+  <Project Path="KanjiMaster.Web/KanjiMaster.Web.Client/KanjiMaster.Web.Client.csproj" />
+  <Project Path="KanjiMaster.Web/KanjiMaster.Web/KanjiMaster.Web.csproj" />
+</Solution>

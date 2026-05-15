@@ -1,0 +1,86 @@
+﻿@page "/radicals"
+@rendermode InteractiveWebAssembly
+@using KanjiMaster.Application.DTOs
+@inject HttpClient Http
+
+<PageTitle>214 Bộ Thủ Khang Hy - KanjiMaster</PageTitle>
+
+<main class="max-w-container-max mx-auto px-4 md:px-12 mt-8">
+    <section class="text-center py-12">
+        <h1 class="text-4xl md:text-5xl font-bold text-thuong mb-4 drop-shadow-[0_0_15px_rgba(0,194,255,0.5)]">214 Bộ Thủ Khang Hy</h1>
+        <p class="text-lg text-on-surface-variant max-w-2xl mx-auto italic">
+            Nền tảng cốt lõi để chinh phục mọi chữ Kanji. Khởi nguồn của mọi thuật thức.
+        </p>
+    </section>
+
+    @if (isLoading)
+    {
+        <div class="flex flex-col items-center justify-center mt-12 mb-20">
+            <span class="material-symbols-outlined animate-spin text-5xl text-tu mb-4">progress_activity</span>
+            <p class="text-on-surface-variant animate-pulse font-bold tracking-widest uppercase">Đang mở khóa Tàng Kinh Các...</p>
+        </div>
+    }
+    else if (groupedRadicals != null && groupedRadicals.Any())
+    {
+        @foreach (var group in groupedRadicals)
+        {
+            <section class="mb-16">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="w-12 h-12 rounded-full bg-tu/20 flex items-center justify-center border border-tu shadow-[0_0_15px_rgba(157,0,255,0.4)]">
+                        <span class="text-2xl font-bold text-tu">@group.Key</span>
+                    </div>
+                    <h2 class="text-3xl font-bold text-on-surface">Nét</h2>
+                    <div class="flex-grow h-[1px] bg-gradient-to-r from-tu/50 to-transparent ml-4"></div>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+                    @foreach (var radical in group)
+                    {
+                        <div class="bg-surface/40 backdrop-blur-md rounded-xl p-6 flex flex-col items-center justify-center text-center border border-outline-variant/50 hover:border-thuong hover:-translate-y-2 hover:shadow-[0_0_20px_rgba(0,194,255,0.2)] transition-all duration-300 group relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-thuong/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                            
+                            <span class="text-[70px] leading-none font-bold text-thuong mb-3 drop-shadow-[0_0_8px_rgba(0,194,255,0.3)] group-hover:drop-shadow-[0_0_20px_rgba(0,194,255,0.8)] transition-all z-10">@radical.Character</span>
+                            <span class="text-sm font-bold text-hach mb-1 tracking-widest uppercase z-10">@radical.SinoVietnamese</span>
+                            <span class="text-sm text-on-surface-variant z-10">@radical.Meaning</span>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    }
+    else
+    {
+        <div class="bg-hach-dim border border-hach text-hach p-6 rounded-xl text-center mt-10 max-w-2xl mx-auto flex flex-col items-center">
+            <span class="material-symbols-outlined text-4xl mb-2">warning</span>
+            <p class="font-bold text-lg">Chưa có dữ liệu bộ thủ trong Cơ sở dữ liệu.</p>
+        </div>
+    }
+</main>
+
+@code {
+    private List<RadicalDto>? radicals;
+    // Group radicals by their StrokeCount
+    private IEnumerable<IGrouping<int, RadicalDto>>? groupedRadicals;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            radicals = await Http.GetFromJsonAsync<List<RadicalDto>>("api/radical");
+            if (radicals != null)
+            {
+                // Logic to group the radicals by StrokeCount
+                groupedRadicals = radicals.GroupBy(r => r.StrokeCount).OrderBy(g => g.Key);
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error fetching radicals: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

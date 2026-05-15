@@ -1,0 +1,27 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+
+<CascadingAuthenticationState>
+    <Router AppAssembly="@typeof(Program).Assembly">
+    <Found Context="routeData">
+        <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+            <NotAuthorized>
+                @if (context.User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="flex items-center justify-center min-h-[60vh]">
+                        <div class="bg-hach-dim border border-hach p-8 rounded-xl text-center shadow-[0_0_20px_rgba(255,51,102,0.3)]">
+                            <span class="material-symbols-outlined text-6xl text-hach mb-4">gpp_bad</span>
+                            <h2 class="text-2xl font-bold text-hach mb-2">LÃNH ĐỊA CẤM</h2>
+                            <p class="text-on-surface">Cấp bậc của bạn không đủ để tiến vào khu vực này.</p>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <RedirectToLogin />
+                }
+            </NotAuthorized>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+</Router>
+</CascadingAuthenticationState>

@@ -1,0 +1,243 @@
+﻿@page "/profile"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@attribute [Authorize]
+@rendermode InteractiveWebAssembly
+@using KanjiMaster.Application.DTOs
+@using System.Net.Http.Headers
+@using KanjiMaster.Web.Client.Providers
+@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationStateProvider AuthStateProvider
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<PageTitle>Bản Ngã Chi Kính - KanjiMaster</PageTitle>
+
+<main class="max-w-3xl mx-auto px-4 mt-12 mb-20">
+    <div class="text-center mb-10">
+        <h1 class="text-4xl font-bold text-thuong drop-shadow-[0_0_15px_rgba(0,194,255,0.4)] mb-2">BẢN NGÃ CHI KÍNH</h1>
+        <p class="text-on-surface-variant italic">Nơi thuật sư khắc họa dung mạo và định hình tâm can.</p>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="flex flex-col items-center justify-center py-20">
+            <span class="material-symbols-outlined animate-spin text-5xl text-thuong mb-4">progress_activity</span>
+            <p class="text-on-surface font-bold tracking-widest uppercase">Đang phản chiếu linh hồn...</p>
+        </div>
+    }
+    else
+    {
+        <div class="bg-surface/60 backdrop-blur-xl rounded-2xl p-8 border border-outline-variant/30 shadow-[0_0_30px_rgba(0,0,0,0.5)]">
+            
+            @if (!string.IsNullOrEmpty(statusMessage))
+            {
+                <div class="mb-6 p-4 rounded-lg text-center font-bold @(isError ? "bg-hach-dim text-hach border border-hach" : "bg-thuong/20 text-thuong border border-thuong")">
+                    @statusMessage
+                </div>
+            }
+
+            <div class="flex flex-col md:flex-row gap-10">
+                <div class="flex flex-col items-center md:w-1/3">
+                    <div class="relative w-48 h-48 rounded-full border-4 border-surface-container-high overflow-hidden group shadow-[0_0_20px_rgba(0,194,255,0.2)] mb-4 bg-surface-container">
+                        @if (!string.IsNullOrEmpty(profile.AvatarUrl))
+                        {
+                            <img src="@profile.AvatarUrl" alt="Avatar" class="w-full h-full object-cover" />
+                        }
+                        else
+                        {
+                            <div class="w-full h-full flex items-center justify-center bg-surface-container">
+                                <span class="material-symbols-outlined text-7xl text-on-surface-variant">person</span>
+                            </div>
+                        }
+
+                        <div class="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                            <span class="material-symbols-outlined text-white text-3xl mb-1">photo_camera</span>
+                            <span class="text-white text-sm font-bold">Đổi Dung Mạo</span>
+                            <InputFile OnChange="HandleAvatarUpload" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*" />
+                        </div>
+                    </div>
+                    
+                    @if (isUploading)
+                    {
+                        <span class="text-thuong text-sm font-bold animate-pulse">Đang truyền tải...</span>
+                    }
+                    else
+                    {
+                        <span class="text-xs text-on-surface-variant text-center">Định dạng hỗ trợ: JPG, PNG. Tối đa 5MB.</span>
+                    }
+                </div>
+
+                <div class="flex-grow flex flex-col gap-6">
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-outline uppercase tracking-widest">Định Danh (Email)</label>
+                        <input type="text" value="@profile.Email" disabled class="w-full bg-surface-container-lowest border border-outline-variant/20 text-on-surface-variant py-3 px-4 rounded-lg cursor-not-allowed" />
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-thuong uppercase tracking-widest">Tôn Hiệu (Tên hiển thị)</label>
+                        <div class="relative focus-within:shadow-[0_0_15px_rgba(0,194,255,0.3)] transition-all rounded-lg">
+                            <input type="text" @bind="profile.DisplayName" placeholder="Nhập tôn hiệu của bạn..." class="w-full bg-surface-container border border-outline-variant focus:border-thuong text-on-surface py-3 px-4 rounded-lg outline-none transition-colors" />
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-tu uppercase tracking-widest">Châm Ngôn (Tiểu sử)</label>
+                        <div class="relative focus-within:shadow-[0_0_15px_rgba(157,0,255,0.3)] transition-all rounded-lg">
+                            <textarea @bind="profile.Bio" rows="4" placeholder="Khắc ghi tâm đắc của bạn..." class="w-full bg-surface-container border border-outline-variant focus:border-tu text-on-surface py-3 px-4 rounded-lg outline-none transition-colors resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <button @onclick="SaveProfile" disabled="@isSaving" class="w-full py-4 bg-gradient-to-r from-thuong to-tu text-white font-bold rounded-lg hover:shadow-[0_0_20px_rgba(157,0,255,0.5)] transition-all mt-4 flex items-center justify-center gap-2">
+                        @if (isSaving)
+                        {
+                            <span class="material-symbols-outlined animate-spin">progress_activity</span>
+                        }
+                        else
+                        {
+                            <span class="material-symbols-outlined">save</span>
+                            <span>KHẮC GHI BẢN NGÃ</span>
+                        }
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</main>
+
+@code {
+    private UserProfileDto profile = new();
+    private bool isLoading = true;
+    private bool isUploading = false;
+    private bool isSaving = false;
+    private string statusMessage = "";
+    private bool isError = false;
+
+    // 1. Khi trang vừa mở: Lấy thông tin từ Server
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            profile = await Http.GetFromJsonAsync<UserProfileDto>("api/profile") ?? new UserProfileDto();
+        }
+        catch (Exception ex)
+        {
+            ShowMessage("Không thể nhìn thấu Bản ngã: " + ex.Message, true);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    // 2. Kích hoạt khi chọn ảnh (Truyền tải Avatar)
+    private async Task HandleAvatarUpload(InputFileChangeEventArgs e)
+    {
+        isUploading = true;
+        statusMessage = "";
+        StateHasChanged();
+
+        try
+        {
+            var file = e.File;
+            // Kiểm tra dung lượng (Tối đa 5MB)
+            if (file.Size > 5 * 1024 * 1024)
+            {
+                ShowMessage("Dung lượng quá lớn! Chỉ chấp nhận dưới 5MB.", true);
+                return;
+            }
+
+            // Đóng gói File vào MultipartFormDataContent để gửi qua API
+            using var content = new MultipartFormDataContent();
+            var fileContent = new StreamContent(file.OpenReadStream(maxAllowedSize: 5 * 1024 * 1024));
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+            content.Add(fileContent, "file", file.Name);
+
+            // Bắn Chakra (File) lên cổng API
+            var response = await Http.PostAsync("api/profile/avatar", content);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<AvatarResponseDto>();
+                if (result != null)
+                {
+                    profile.AvatarUrl = result.AvatarUrl; // Cập nhật ảnh hiển thị ngay lập tức
+                    ShowMessage("Đã lưu giữ Dung Mạo mới!", false);
+                    if (AuthStateProvider is CustomAuthStateProvider customProvider)
+                    {
+                        await customProvider.UpdateUserProfile(profile.DisplayName ?? "", profile.AvatarUrl ?? "");
+                    }
+                }
+            }
+            else
+            {
+                ShowMessage("Truyền tải thất bại!", true);
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowMessage("Lỗi truyền tải: " + ex.Message, true);
+        }
+        finally
+        {
+            isUploading = false;
+            StateHasChanged();
+        }
+    }
+
+    // 3. Khi bấm nút "Khắc Ghi Bản Ngã"
+    private async Task SaveProfile()
+    {
+        isSaving = true;
+        statusMessage = "";
+
+        try
+        {
+            var updateDto = new UpdateProfileDto
+            {
+                DisplayName = profile.DisplayName,
+                Bio = profile.Bio
+            };
+
+            var response = await Http.PutAsJsonAsync("api/profile", updateDto);
+
+            if (response.IsSuccessStatusCode)
+            {
+                ShowMessage("Bản ngã đã được khắc ghi! Đang dịch chuyển...", false);
+                if (AuthStateProvider is CustomAuthStateProvider customProvider)
+                {
+                    await customProvider.UpdateUserProfile(profile.DisplayName ?? "", profile.AvatarUrl ?? "");
+                }
+                StateHasChanged(); // Ép giao diện vẽ lại ngay lập tức để hiện dòng thông báo
+
+                // THUẬT DỊCH CHUYỂN: Dừng hình 1.5 giây để thuật sư kịp đọc thông báo, sau đó bay về Trang Chủ!
+                await Task.Delay(1500);
+                Navigation.NavigateTo("/");
+            }
+            else
+            {
+                ShowMessage("Khắc ghi thất bại!", true);
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowMessage("Hệ thống gián đoạn: " + ex.Message, true);
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void ShowMessage(string msg, bool error)
+    {
+        statusMessage = msg;
+        isError = error;
+    }
+
+    // Class phụ để hứng dữ liệu trả về từ Upload Avatar
+    public class AvatarResponseDto
+    {
+        public string AvatarUrl { get; set; } = string.Empty;
+    }
+}

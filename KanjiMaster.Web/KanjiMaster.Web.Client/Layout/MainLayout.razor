@@ -1,0 +1,124 @@
+﻿@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+<div class="min-h-screen flex flex-col relative overflow-x-hidden bg-background text-on-surface">
+    <div class="fixed inset-0 pointer-events-none z-0">
+        <div class="absolute top-[-10%] left-[-10%] w-[40rem] h-[40rem] rounded-full bg-tu-dim blur-[100px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[30rem] h-[30rem] rounded-full bg-thuong-dim blur-[100px]"></div>
+    </div>
+
+    <header class="bg-surface/80 backdrop-blur-lg border-b border-outline-variant fixed top-0 w-full z-50 px-4 md:px-12 py-3">
+        <div class="max-w-container-max mx-auto flex justify-between items-center">
+            
+            <div class="flex items-center gap-8">
+                <a href="/" class="text-2xl font-bold text-thuong drop-shadow-[0_0_8px_rgba(0,194,255,0.6)]">KanjiMaster</a>
+                <nav class="hidden md:flex gap-6 items-center">
+                    <NavLink href="/" Match="NavLinkMatch.All" ActiveClass="text-thuong border-b-2 border-thuong" class="text-on-surface-variant hover:text-thuong font-bold pb-1 transition-all">Trang Chủ</NavLink>
+                    <NavLink href="/radicals" ActiveClass="text-thuong border-b-2 border-thuong" class="text-on-surface-variant hover:text-thuong font-bold pb-1 transition-all">Tàng Kinh Các</NavLink>
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button @onclick="ToggleTheme" class="p-2 text-on-surface-variant hover:text-thuong transition-colors">
+                    <span class="material-symbols-outlined">contrast</span>
+                </button>
+
+                <AuthorizeView>
+                    <Authorized>
+                        <div class="flex items-center gap-3 border-l border-outline-variant pl-4">
+                            <div class="text-right hidden sm:block">
+                                <p class="text-sm font-bold text-on-surface leading-none">@GetDisplayName(context.User)</p>
+                                <p class="text-[10px] text-on-surface-variant uppercase tracking-widest">Thuật sư</p>
+                            </div>
+                            <img src="@(GetAvatar(context.User) ?? "/default-avatar.png")"
+                                 class="w-10 h-10 rounded-full border-2 border-thuong object-cover shadow-[0_0_10px_rgba(0,194,255,0.3)]" />
+                        </div>
+
+                        <AuthorizeView Roles="Admin" Context="adminContext">
+                            <NotAuthorized>
+                                <NavLink href="/profile" ActiveClass="bg-thuong text-white" class="px-4 py-2 rounded-lg text-thuong border border-thuong hover:bg-thuong hover:text-white transition-all font-bold text-sm">
+                                    Bản Ngã Chi Kính
+                                </NavLink>
+                            </NotAuthorized>
+                            <Authorized>
+                                <NavLink href="/admin" ActiveClass="bg-hach text-white" class="px-4 py-2 rounded-lg text-hach border border-hach hover:bg-hach hover:text-white transition-all font-bold text-sm shadow-[0_0_10px_rgba(255,51,102,0.2)]">
+                                    Lãnh Địa
+                                </NavLink>
+                            </Authorized>
+                        </AuthorizeView>
+
+                        <button @onclick="Logout" class="text-on-surface-variant hover:text-hach transition-colors">
+                            <span class="material-symbols-outlined">logout</span>
+                        </button>
+                    </Authorized>
+                    <NotAuthorized>
+                        <div class="flex items-center gap-4">
+                            <a href="/login" class="text-on-surface-variant hover:text-thuong font-bold transition-colors">Đăng Nhập</a>
+                            <a href="/register" class="bg-thuong/20 text-thuong border border-thuong hover:bg-thuong hover:text-white px-5 py-2 rounded-lg font-bold transition-all shadow-[0_0_10px_rgba(0,194,255,0.2)]">Đăng Ký</a>
+                        </div>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+        </div>
+    </header>
+
+    <div class="fixed top-[65px] w-full z-40 bg-surface-container/50 backdrop-blur-sm border-b border-outline-variant/30 py-2 px-4 md:px-12">
+        <div class="max-w-container-max mx-auto flex items-center gap-2 text-xs font-bold uppercase tracking-tighter text-on-surface-variant">
+            <a href="/" class="hover:text-thuong">Home</a>
+            @foreach (var segment in GetSegments())
+            {
+                <span class="text-outline">/</span>
+                <span class="text-thuong">@segment</span>
+            }
+        </div>
+    </div>
+
+    <main class="flex-grow pt-[120px] pb-12 px-4 md:px-12 z-10 relative">
+        <div class="max-w-container-max mx-auto">
+            @Body
+        </div>
+    </main>
+</div>
+
+@code {
+    private string GetDisplayName(System.Security.Claims.ClaimsPrincipal user)
+    {
+        var name = user.FindFirst("DisplayName")?.Value;
+        // Nếu Tôn hiệu rỗng, dùng tạm Email. Nếu Email rỗng, gọi là "Thuật sư"
+        return string.IsNullOrWhiteSpace(name) ? (user.Identity?.Name ?? "Thuật sư") : name;
+    }
+
+    private string GetAvatar(System.Security.Claims.ClaimsPrincipal user)
+    {
+        var avatar = user.FindFirst("AvatarUrl")?.Value;
+        
+        // Nếu Avatar rỗng, ta dùng ảo ảnh tạo ra một Avatar chứa chữ cái đầu của Tên với nền màu Xanh Thương!
+        if (string.IsNullOrWhiteSpace(avatar))
+        {
+            var name = GetDisplayName(user);
+            return $"https://ui-avatars.com/api/?name={Uri.EscapeDataString(name)}&background=00C2FF&color=fff&bold=true";
+        }
+        return avatar;
+    }
+
+    private List<string> GetSegments()
+    {
+        var relativePath = Navigation.ToBaseRelativePath(Navigation.Uri);
+        if (string.IsNullOrEmpty(relativePath)) return new List<string>();
+
+        // THUẬT CẮT GỌT: Băm đường dẫn ra tại vị trí dấu '?' và chỉ lấy phần đầu tiên (Bỏ query string)
+        var pathWithoutQuery = relativePath.Split('?').First();
+        
+        return pathWithoutQuery.Split('/').Select(s => s.Replace("-", " ")).ToList();
+    }
+
+    private async Task ToggleTheme() => await JSRuntime.InvokeVoidAsync("toggleTheme");
+
+    private async Task Logout()
+    {
+        await JSRuntime.InvokeVoidAsync("localStorage.clear");
+        Navigation.NavigateTo("/", true);
+    }
+}

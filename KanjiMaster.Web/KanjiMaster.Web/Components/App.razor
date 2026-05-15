@@ -1,0 +1,121 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+
+<!DOCTYPE html>
+<html lang="vi" id="html-root" class="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <script>
+        tailwind.config = {
+        darkMode: "class",
+        theme: {
+        extend: {
+        colors: {
+        // 1. THƯƠNG (Xanh) - Chủ đạo
+        thuong: "#00C2FF",
+        "thuong-dim": "rgba(0, 194, 255, 0.2)",
+
+        // 2. HÁCH (Đỏ) - Lỗi / Nguy hiểm / Cảnh báo
+        hach: "#FF3366",
+        "hach-dim": "rgba(255, 51, 102, 0.2)",
+
+        // 3. TỬ (Tím) - Điểm nhấn ma thuật / Bóng đổ
+        tu: "#9D00FF",
+        "tu-dim": "rgba(157, 0, 255, 0.2)",
+
+        // Ghi đè các class cũ trong HTML
+        primary: "#00C2FF",
+        error: "#FF3366",
+        secondary: "#9D00FF",
+
+        background: "var(--bg-color)",
+        surface: "var(--surface-color)",
+        "surface-container": "var(--surface-container)",
+        "surface-container-high": "var(--surface-container-high)",
+        "on-surface": "var(--text-color)",
+        "on-surface-variant": "var(--text-muted)",
+        "outline-variant": "var(--border-color)",
+        },
+        fontFamily: {
+        "kanji-hero": ["Inter"],
+        "label-caps": ["Space Grotesk"],
+        "body-md": ["Inter"],
+        "headline-md": ["Inter"],
+        }
+        }
+        }
+        }
+    </script>
+
+    <style>
+        :root {
+        /* GIAO DIỆN SÁNG (Dương lực) */
+        --bg-color: #f8fafc;
+        --surface-color: #ffffff;
+        --surface-container: #f1f5f9;
+        --surface-container-high: #e2e8f0;
+        --text-color: #0f172a;
+        --text-muted: #64748b;
+        --border-color: #cbd5e1;
+        }
+
+        .dark {
+        /* GIAO DIỆN TỐI (Chú lực) */
+        --bg-color: #0b0f19;
+        --surface-color: #111827;
+        --surface-container: #1f2937;
+        --surface-container-high: #374151;
+        --text-color: #f8fafc;
+        --text-muted: #94a3b8;
+        --border-color: #374151;
+        }
+
+        body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        transition: background-color 0.4s ease, color 0.4s ease;
+        }
+    </style>
+
+    <link rel="stylesheet" href="KanjiMaster.Web.styles.css" />
+
+    <link rel="icon" type="image/png" href="favicon.png" />
+
+    <HeadOutlet @rendermode="new InteractiveWebAssemblyRenderMode(prerender: false)" />
+</head>
+<body>
+    <Routes @rendermode="new InteractiveWebAssemblyRenderMode(prerender: false)" />
+    <script src="_framework/blazor.web.js"></script>
+
+    <script>
+        window.toggleTheme = () => {
+        const html = document.getElementById('html-root');
+        html.classList.toggle('dark');
+        };
+    </script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <script>
+        window.initializeGoogleSignIn = (dotNetObj, clientId) => {
+        google.accounts.id.initialize({
+        client_id: clientId,
+        callback: (response) => {
+        // Trigger the C# method after Google auth succeeds
+        dotNetObj.invokeMethodAsync('HandleGoogleLogin', response.credential);
+        }
+        });
+        google.accounts.id.renderButton(
+        document.getElementById("google-button"),
+        { theme: "outline", size: "large", width: "100%", text: "continue_with" }
+        );
+        };
+    </script>
+</body>
+</html>

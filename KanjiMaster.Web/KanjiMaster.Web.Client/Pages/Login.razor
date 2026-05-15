@@ -1,0 +1,249 @@
+﻿@page "/login"
+@using KanjiMaster.Application.DTOs
+@using KanjiMaster.Web.Client.Providers
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Net.Http.Headers
+@inject HttpClient Http
+@inject IJSRuntime JSRuntime
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthStateProvider
+@implements IDisposable
+
+<PageTitle>Đăng nhập - KanjiMaster</PageTitle>
+
+<div class="flex items-center justify-center w-full">
+    <div class="bg-surface/40 backdrop-blur-xl w-full max-w-md rounded-xl overflow-hidden shadow-[0_10px_40px_rgba(0,0,0,0.5)] border border-thuong/30">
+
+        <div class="bg-surface-container-high py-8 px-8 border-b border-white/5 flex flex-col items-center justify-center relative">
+            <div class="w-16 h-16 rounded-full bg-surface-container border border-thuong flex items-center justify-center mb-4 shadow-[0_0_20px_rgba(0,194,255,0.4)]">
+                <span class="material-symbols-outlined text-4xl text-thuong">visibility</span>
+            </div>
+            <h1 class="text-2xl font-bold text-on-surface text-center">KẾT GIỚI ĐĂNG NHẬP</h1>
+        </div>
+
+        <div class="p-8">
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="bg-hach-dim border border-hach text-hach p-3 rounded mb-4 text-center">@errorMessage</div>
+            }
+
+            <div class="space-y-6">
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-thuong uppercase tracking-widest">Email</label>
+                    <div class="relative rounded-lg bg-surface-container-low border border-outline-variant focus-within:border-thuong focus-within:shadow-[0_0_15px_rgba(0,194,255,0.3)] transition-all">
+                        <span class="material-symbols-outlined absolute left-3 top-3 text-on-surface-variant">mail</span>
+                        <input type="email" @bind="loginModel.Email" class="w-full pl-10 pr-4 py-3 bg-transparent border-none text-on-surface focus:outline-none" placeholder="sorcerer@jujutsu.edu" />
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold text-thuong uppercase tracking-widest">Mật khẩu</label>
+                        <a href="/forgot-password" class="text-xs font-bold text-tu hover:text-thuong transition-colors">Quên chú ngữ?</a>
+                    </div>
+                    <div class="relative rounded-lg bg-surface-container-low border border-outline-variant focus-within:border-thuong focus-within:shadow-[0_0_15px_rgba(0,194,255,0.3)] transition-all">
+                        <span class="material-symbols-outlined absolute left-3 top-3 text-on-surface-variant">lock</span>
+                        <input type="password" @bind="loginModel.Password" class="w-full pl-10 pr-4 py-3 bg-transparent border-none text-on-surface focus:outline-none" placeholder="••••••••" />
+                    </div>
+                </div>
+
+                <button type="button" @onclick="ExecuteLogin" disabled="@isLoading" class="w-full py-4 bg-thuong text-white rounded-lg font-bold hover:shadow-[0_0_20px_rgba(0,194,255,0.6)] hover:-translate-y-1 transition-all mt-6">
+                    @if (isLoading)
+                    {
+                        <span class="material-symbols-outlined animate-spin">progress_activity</span>
+                    }
+                    else
+                    {
+                        <span>ĐĂNG NHẬP VÀ MỞ KHÓA</span>
+                    }
+                </button>
+
+                <div class="mt-8 text-center border-t border-outline-variant/30 pt-6">
+                    <p class="text-on-surface-variant">
+                        Chưa có ấn chú?
+                        <a href="/register" class="font-bold text-thuong hover:text-white drop-shadow-[0_0_4px_rgba(0,194,255,0.4)] transition-all ml-1">Đăng ký ngay</a>
+                    </p>
+                </div>
+
+                <div class="relative flex py-5 items-center">
+                    <div class="flex-grow border-t border-outline-variant/30"></div>
+                    <span class="flex-shrink-0 mx-4 text-on-surface-variant text-xs font-bold uppercase tracking-widest">Hoặc</span>
+                    <div class="flex-grow border-t border-outline-variant/30"></div>
+                </div>
+
+                <div id="google-button" class="w-full flex justify-center"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private LoginDto loginModel = new();
+    private string errorMessage = string.Empty;
+    private bool isLoading = false;
+
+    private async Task ExecuteLogin()
+    {
+        isLoading = true;
+        errorMessage = string.Empty;
+        StateHasChanged();
+
+        try
+        {
+            var targetUrl = Navigation.BaseUri + "login";
+            var response = await Http.PostAsJsonAsync(targetUrl, loginModel);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<AuthResponseDto>();
+                if (result != null && !string.IsNullOrEmpty(result.AccessToken))
+                {
+                    // 1. Gắn token vào HTTP Client để gọi các API tiếp theo
+                    Http.DefaultRequestHeaders.Authorization =
+                        new AuthenticationHeaderValue("Bearer", result.AccessToken);
+
+                    // 2. Lấy thông tin profile
+                    var profile = await Http.GetFromJsonAsync<UserProfileDto>("api/profile");
+                    var displayName = profile?.DisplayName ?? "";
+                    var avatarUrl = profile?.AvatarUrl ?? "";
+
+                    // 3. Lấy roles từ server — không hardcode email nữa
+                    List<string> roles;
+                    try
+                    {
+                        roles = await Http.GetFromJsonAsync<List<string>>("api/profile/roles")
+                                ?? new List<string>();
+                    }
+                    catch
+                    {
+                        roles = new List<string>();
+                    }
+
+                    // 4. Lưu vào LocalStorage
+                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "authToken", result.AccessToken);
+                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "userEmail", loginModel.Email);
+                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "userDisplayName", displayName);
+                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "userAvatar", avatarUrl);
+
+                    // 5. Kích hoạt auth state với đầy đủ thông tin kể cả roles
+                    if (AuthStateProvider is CustomAuthStateProvider customProvider)
+                    {
+                        customProvider.MarkUserAsAuthenticated(
+                            result.AccessToken, loginModel.Email,
+                            displayName, avatarUrl, roles);
+                    }
+
+                    // 6. Redirect dựa trên role thật từ server
+                    if (roles.Contains("Admin"))
+                    {
+                        Navigation.NavigateTo("/admin");
+                    }
+                    else
+                    {
+                        Navigation.NavigateTo("/");
+                    }
+                }
+            }
+            else
+            {
+                errorMessage = "Chakra không hợp lệ! Vui lòng kiểm tra lại.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Hệ thống báo lỗi: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    // ===== GOOGLE LOGIN =====
+    private DotNetObjectReference<Login>? objRef;
+    private string googleClientId = "963559617885-0nuuok17j7t9inve1iq3tp1dmfh5u91a.apps.googleusercontent.com";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            objRef = DotNetObjectReference.Create(this);
+            await JSRuntime.InvokeVoidAsync("initializeGoogleSignIn", objRef, googleClientId);
+        }
+    }
+
+    [JSInvokable]
+    public async Task HandleGoogleLogin(string credential)
+    {
+        isLoading = true;
+        errorMessage = "";
+        StateHasChanged();
+
+        try
+        {
+            var request = new GoogleLoginDto { IdToken = credential };
+            var response = await Http.PostAsJsonAsync("api/googleauth/login", request);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<AuthResponseDto>();
+                if (result != null && !string.IsNullOrEmpty(result.AccessToken))
+                {
+                    Http.DefaultRequestHeaders.Authorization =
+                        new AuthenticationHeaderValue("Bearer", result.AccessToken);
+
+                    var profile = await Http.GetFromJsonAsync<UserProfileDto>("api/profile");
+                    var displayName = profile?.DisplayName ?? "";
+                    var avatarUrl = profile?.AvatarUrl ?? "";
+                    var googleEmail = profile?.Email ?? "google-user@kanjimaster.com";
+
+                    // Google user không phải admin nên roles = rỗng, nhưng vẫn fetch cho nhất quán
+                    List<string> roles;
+                    try
+                    {
+                        roles = await Http.GetFromJsonAsync<List<string>>("api/profile/roles")
+                                ?? new List<string>();
+                    }
+                    catch
+                    {
+                        roles = new List<string>();
+                    }
+
+                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "authToken", result.AccessToken);
+                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "userEmail", googleEmail);
+                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "userDisplayName", displayName);
+                    await JSRuntime.InvokeVoidAsync("localStorage.setItem", "userAvatar", avatarUrl);
+
+                    if (AuthStateProvider is CustomAuthStateProvider customProvider)
+                    {
+                        customProvider.MarkUserAsAuthenticated(
+                            result.AccessToken, googleEmail,
+                            displayName, avatarUrl, roles);
+                    }
+
+                    // Google user hiện tại không phải admin → về trang chủ
+                    Navigation.NavigateTo("/");
+                }
+            }
+            else
+            {
+                errorMessage = "Giao thức Google bị hệ thống từ chối!";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Lỗi rạn nứt không gian: " + ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose()
+    {
+        objRef?.Dispose();
+    }
+}

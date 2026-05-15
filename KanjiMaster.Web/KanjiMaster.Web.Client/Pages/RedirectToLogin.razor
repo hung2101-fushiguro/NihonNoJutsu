@@ -1,0 +1,9 @@
+﻿@inject NavigationManager Navigation
+
+@code {
+    // Automatically redirect unauthenticated users to the login page
+    protected override void OnInitialized()
+    {
+        Navigation.NavigateTo("/login");
+    }
+}
