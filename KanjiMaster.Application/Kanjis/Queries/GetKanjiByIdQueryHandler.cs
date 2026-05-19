@@ -1,4 +1,5 @@
-﻿using System.Threading;
+﻿using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using KanjiMaster.Application.DTOs;
 using KanjiMaster.Domain.Interfaces;
@@ -33,6 +34,11 @@ namespace KanjiMaster.Application.Kanjis.Queries
                 Onyomi = kanji.Onyomi,
                 Kunyomi = kanji.Kunyomi,
                 JlptLevel = kanji.JlptLevel,
+
+                // RESTORED CHAKRA: Pass the stroke count and the hint to the frontend
+                StrokeCount = kanji.StrokeCount,
+                Hint = kanji.Hint,
+
                 Vocabularies = kanji.KanjiVocabularies.Select(kv => new VocabularyDto
                 {
                     Word = kv.Vocabulary.Word,
@@ -40,6 +46,7 @@ namespace KanjiMaster.Application.Kanjis.Queries
                     Romaji = kv.Vocabulary.Romaji,
                     Meaning = kv.Vocabulary.Meaning
                 }).ToList(),
+
                 // Map the included radicals
                 Radicals = kanji.KanjiRadicals.Select(kr => new RadicalDto
                 {

@@ -1,0 +1,333 @@
+﻿@page "/admin/vocabulary"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin")]
+@layout AdminLayout
+@inject HttpClient Http
+@inject IJSRuntime JS
+
+<PageTitle>Quản Lý Từ Vựng - Lãnh Địa Admin</PageTitle>
+
+@if (!string.IsNullOrEmpty(_message))
+{
+    <div class="mb-4 p-3 rounded-lg @(_isError ? "bg-red-500/20 text-red-400 border border-red-500/40" : "bg-green-500/20 text-green-400 border border-green-500/40")">
+        @_message
+    </div>
+}
+
+<div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+
+    <div class="md:col-span-4">
+        <div class="bg-surface/60 backdrop-blur-md border border-outline-variant rounded-xl p-6 sticky top-[140px]">
+            <h2 class="text-xl font-bold text-thuong mb-4 border-b border-outline-variant/30 pb-2">
+                @(_editingVocab == null ? "✦ Tạo Từ Vựng Mới" : "✎ Chỉnh Sửa Từ Vựng")
+            </h2>
+
+            <div class="flex flex-col gap-3">
+                <input @bind="_form.Word" placeholder="Từ vựng (vd: 先生)"
+                       class="w-full p-2 rounded-lg bg-surface-container border border-outline-variant text-on-surface focus:border-thuong outline-none font-bold text-lg" />
+
+                <input @bind="_form.Reading" placeholder="Cách đọc (vd: せんせい)"
+                       class="w-full p-2 rounded-lg bg-surface-container border border-outline-variant text-on-surface focus:border-thuong outline-none" />
+
+                <input @bind="_form.Meaning" placeholder="Ý nghĩa (vd: Giáo viên)"
+                       class="w-full p-2 rounded-lg bg-surface-container border border-outline-variant text-on-surface focus:border-thuong outline-none font-bold" />
+
+                <div class="grid grid-cols-2 gap-2 mt-2">
+                    <div>
+                        <label class="text-xs text-on-surface-variant mb-1 block">Cấp độ</label>
+                        <select @bind="_form.JlptLevel" class="w-full p-2 rounded-lg bg-surface-container border border-outline-variant text-on-surface outline-none focus:border-thuong">
+                            <option value="5">N5</option>
+                            <option value="4">N4</option>
+                            <option value="3">N3</option>
+                            <option value="2">N2</option>
+                            <option value="1">N1</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-on-surface-variant mb-1 block">Bài học</label>
+                        <input @bind="_form.Lesson" placeholder="Vd: Bài 1" class="w-full p-2 rounded-lg bg-surface-container border border-outline-variant text-on-surface outline-none focus:border-thuong" />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs text-on-surface-variant mb-1 block">Giáo trình</label>
+                    <select @bind="_form.Textbook" class="w-full p-2 rounded-lg bg-surface-container border border-outline-variant text-on-surface outline-none focus:border-thuong">
+                        <option value="">-- Từ vựng tự do (Không sách) --</option>
+                        <option value="Minna no Nihongo">Minna no Nihongo</option>
+                        <option value="Mimikara Oboeru">Mimikara Oboeru</option>
+                        <option value="Somatome">Somatome</option>
+                        <option value="Shinkanzen Master">Shinkanzen Master</option>
+                    </select>
+                </div>
+
+                <div class="mt-2 border-t border-outline-variant/30 pt-3">
+                    <label class="text-xs text-thuong font-bold mb-1 block uppercase tracking-widest">Câu ví dụ</label>
+                    <textarea @bind="_form.ExampleSentence" placeholder="Vd: 私は英語で先生に手紙を書いた。" rows="2"
+                              class="w-full p-2 rounded-lg bg-surface-container border border-outline-variant text-on-surface focus:border-thuong outline-none mb-2"></textarea>
+
+                    <textarea @bind="_form.ExampleTranslation" placeholder="Vd: Tôi đã viết thư cho thầy giáo bằng tiếng Anh." rows="2"
+                              class="w-full p-2 rounded-lg bg-surface-container border border-outline-variant text-on-surface focus:border-thuong outline-none italic"></textarea>
+                </div>
+
+                <button @onclick="HandleSubmit" disabled="@_isLoading"
+                        class="w-full py-3 bg-thuong text-white font-bold rounded-lg hover:opacity-90 transition-all disabled:opacity-50 mt-2">
+                    @(_isLoading ? "Đang xử lý..." : (_editingVocab == null ? "Tạo Từ Vựng" : "Lưu thay đổi"))
+                </button>
+
+                @if (_editingVocab != null)
+                {
+                    <button @onclick="CancelEdit"
+                            class="w-full py-2 bg-surface-container border border-outline-variant text-on-surface rounded-lg hover:border-hach transition-all">
+                        Hủy chỉnh sửa
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="md:col-span-8 bg-surface/60 backdrop-blur-md border border-outline-variant rounded-xl p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
+            <h2 class="text-xl font-bold text-on-surface">Kho Tàng Từ Vựng</h2>
+
+<div class="relative w-full sm:w-72">
+                <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant">search</span>
+                <input type="text"
+                       @bind="_searchTerm"
+                       @bind:event="oninput"
+                       placeholder="Tìm Kanji, Hán Việt, Romaji..."
+                       class="w-full pl-10 pr-4 py-2
+                bg-surface-container-low
+                border border-outline-variant
+                rounded-lg
+                text-black
+                placeholder:text-gray-500
+                focus:outline-none
+                focus:border-thuong
+                focus:text-black
+                focus:shadow-[0_0_10px_rgba(0,194,255,0.2)]
+                transition-all" />
+            </div>
+        </div>
+
+        @if (_isLoadingList)
+        {
+            <p class="text-on-surface-variant">Đang tải dữ liệu không gian...</p>
+        }
+        else if (!FilteredVocabs.Any())
+        {
+            <p class="text-on-surface-variant">Trống rỗng. Hãy tạo từ vựng đầu tiên!</p>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full text-left min-w-[600px]">
+                    <thead>
+                        <tr class="border-b border-outline-variant text-on-surface-variant text-xs uppercase tracking-wider">
+                            <th class="pb-3 w-1/3">Từ Vựng</th>
+                            <th class="pb-3">Phân loại</th>
+                            <th class="pb-3">Câu ví dụ</th>
+                            <th class="pb-3 text-right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var v in FilteredVocabs)
+                        {
+                            <tr class="border-b border-outline-variant/30 hover:bg-thuong/5 transition-colors">
+                                <td class="py-3">
+                                    <div class="font-bold text-xl text-thuong">@v.Word</div>
+                                    <div class="text-sm text-on-surface-variant">@v.Reading <span class="mx-1">•</span> @v.Meaning</div>
+                                </td>
+                                <td class="py-3">
+                                    <div class="flex flex-wrap gap-1">
+                                        <span class="bg-surface-container-high px-2 py-0.5 rounded text-xs font-bold">N@v.JlptLevel</span>
+                                        @if (!string.IsNullOrEmpty(v.Textbook))
+                                        {
+                                            <span class="bg-thuong/10 text-thuong px-2 py-0.5 rounded text-xs border border-thuong/30">@v.Textbook</span>
+                                        }
+                                        @if (!string.IsNullOrEmpty(v.Lesson))
+                                        {
+                                            <span class="bg-surface-container px-2 py-0.5 rounded text-xs border border-outline-variant">@v.Lesson</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="py-3">
+                                    @if (!string.IsNullOrEmpty(v.ExampleSentence))
+                                    {
+                                        <span class="material-symbols-outlined text-thuong text-lg" title="@v.ExampleSentence">check_circle</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-outline text-xs italic">Chưa có</span>
+                                    }
+                                </td>
+                                <td class="py-3 text-right">
+                                    <button @onclick="() => StartEdit(v)" class="text-on-surface-variant hover:text-thuong transition-colors p-1" title="Sửa">
+                                        <span class="material-symbols-outlined text-xl">edit</span>
+                                    </button>
+                                    <button @onclick="() => ConfirmDelete(v)" class="text-on-surface-variant hover:text-hach transition-colors p-1" title="Xóa">
+                                        <span class="material-symbols-outlined text-xl">delete</span>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<VocabAdminDto> _vocabs = new();
+    private VocabFormModel _form = new();
+    private VocabAdminDto? _editingVocab = null;
+
+    private string _searchTerm = string.Empty;
+    private bool _isLoading = false;
+    private bool _isLoadingList = true;
+    private string _message = string.Empty;
+    private bool _isError = false;
+
+    private IEnumerable<VocabAdminDto> FilteredVocabs
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(_searchTerm)) return _vocabs;
+            var lowerQuery = _searchTerm.ToLower();
+            return _vocabs.Where(v =>
+                v.Word.Contains(lowerQuery, StringComparison.OrdinalIgnoreCase) ||
+                v.Reading.Contains(lowerQuery, StringComparison.OrdinalIgnoreCase) ||
+                v.Meaning.Contains(lowerQuery, StringComparison.OrdinalIgnoreCase)
+            );
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadVocabularies();
+    }
+
+    private async Task LoadVocabularies()
+    {
+        _isLoadingList = true;
+        try
+        {
+            var result = await Http.GetFromJsonAsync<List<VocabAdminDto>>("/api/vocabulary");
+            _vocabs = result ?? new();
+        }
+        catch { ShowMessage("Không thể tải danh sách từ vựng", true); }
+        finally { _isLoadingList = false; }
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (string.IsNullOrWhiteSpace(_form.Word) || string.IsNullOrWhiteSpace(_form.Reading) || string.IsNullOrWhiteSpace(_form.Meaning))
+        {
+            ShowMessage("Từ vựng, Cách đọc và Ý nghĩa là bắt buộc!", true);
+            return;
+        }
+
+        _isLoading = true;
+        try
+        {
+            HttpResponseMessage response;
+            if (_editingVocab == null)
+            {
+                // Nhánh THÊM MỚI
+                response = await Http.PostAsJsonAsync("/api/vocabulary", _form);
+            }
+            else
+            {
+                // Nhánh CẬP NHẬT
+                response = await Http.PutAsJsonAsync($"/api/vocabulary/{_editingVocab.Id}", _form);
+            }
+
+            if (response.IsSuccessStatusCode)
+            {
+                ShowMessage(_editingVocab == null ? "Luyện thành công từ vựng mới!" : "Cập nhật từ vựng thành công!");
+                ResetForm();
+                await LoadVocabularies();
+            }
+            else
+            {
+                ShowMessage($"Lỗi hệ thống: {response.StatusCode}", true);
+            }
+        }
+        catch (Exception ex) { ShowMessage($"Lỗi: {ex.Message}", true); }
+        finally { _isLoading = false; }
+    }
+    private async Task ConfirmDelete(VocabAdminDto vocab)
+    {
+        bool confirmed = await JS.InvokeAsync<bool>("confirm", $"Cảnh báo: Hủy diệt từ vựng '{vocab.Word}' ({vocab.Meaning})? Hành động này không thể đảo ngược!");
+        if (!confirmed) return;
+
+        try
+        {
+            var response = await Http.DeleteAsync($"/api/vocabulary/{vocab.Id}");
+            if (response.IsSuccessStatusCode)
+            {
+                ShowMessage($"Đã xóa bỏ hoàn toàn '{vocab.Word}' khỏi Long Mạch.");
+                await LoadVocabularies();
+            }
+            else
+            {
+                ShowMessage($"Lỗi khi xóa: {response.StatusCode}", true);
+            }
+        }
+        catch (Exception ex) { ShowMessage($"Lỗi hệ thống: {ex.Message}", true); }
+    }
+
+    private void StartEdit(VocabAdminDto vocab)
+    {
+        _editingVocab = vocab;
+        _form = new VocabFormModel
+        {
+            Id = vocab.Id,
+            Word = vocab.Word,
+            Reading = vocab.Reading,
+            Meaning = vocab.Meaning,
+            JlptLevel = vocab.JlptLevel,
+            Textbook = vocab.Textbook,
+            Lesson = vocab.Lesson,
+            ExampleSentence = vocab.ExampleSentence,
+            ExampleTranslation = vocab.ExampleTranslation
+        };
+    }
+
+    private void CancelEdit() { _editingVocab = null; ResetForm(); }
+
+    private void ResetForm()
+    {
+        _form = new();
+        _editingVocab = null;
+    }
+
+    private void ShowMessage(string msg, bool isError = false) { _message = msg; _isError = isError; }
+
+    // DTO Nội bộ
+    private class VocabFormModel
+    {
+        public int Id { get; set; }
+        public string Word { get; set; } = string.Empty;
+        public string Reading { get; set; } = string.Empty;
+        public string Meaning { get; set; } = string.Empty;
+        public int JlptLevel { get; set; } = 5;
+        public string? Textbook { get; set; }
+        public string? Lesson { get; set; }
+        public string? ExampleSentence { get; set; }
+        public string? ExampleTranslation { get; set; }
+    }
+
+    private class VocabAdminDto
+    {
+        public int Id { get; set; }
+        public string Word { get; set; } = string.Empty;
+        public string Reading { get; set; } = string.Empty;
+        public string Meaning { get; set; } = string.Empty;
+        public int JlptLevel { get; set; }
+        public string? Textbook { get; set; }
+        public string? Lesson { get; set; }
+        public string? ExampleSentence { get; set; }
+        public string? ExampleTranslation { get; set; }
+    }
+}

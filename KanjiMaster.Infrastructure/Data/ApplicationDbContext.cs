@@ -41,6 +41,8 @@ namespace KanjiMaster.Infrastructure.Data
                 entity.HasKey(e => e.Id);
                 entity.Property(e => e.Character).HasMaxLength(10).IsRequired();
             });
+
+            // Configure Many-to-Many relationship for Kanji and Radicals
             modelBuilder.Entity<KanjiRadical>(entity =>
             {
                 entity.HasKey(kr => new { kr.KanjiId, kr.RadicalId });
@@ -53,6 +55,8 @@ namespace KanjiMaster.Infrastructure.Data
                       .WithMany(r => r.KanjiRadicals)
                       .HasForeignKey(kr => kr.RadicalId);
             });
+
+            // Configure Vocabulary entity
             modelBuilder.Entity<Vocabulary>(entity =>
             {
                 entity.HasKey(e => e.Id);
@@ -63,7 +67,7 @@ namespace KanjiMaster.Infrastructure.Data
                 entity.HasIndex(e => e.Romaji);
             });
 
-            // Configure Many-to-Many relationship
+            // Configure Many-to-Many relationship for Kanji and Vocabularies
             modelBuilder.Entity<KanjiVocabulary>(entity =>
             {
                 // Composite primary key
@@ -78,41 +82,22 @@ namespace KanjiMaster.Infrastructure.Data
                       .HasForeignKey(kv => kv.VocabularyId);
             });
 
-            // 1. SEED RADICALS FROM EXTERNAL SEEDER CHỈ 1 LẦN DUY NHẤT
+            // 1. SEED RADICALS FROM EXTERNAL SEEDER
             modelBuilder.Entity<Radical>().HasData(RadicalSeeder.GetKangxiRadicals());
 
-            // 2. SEED KANJIS (Bảng gốc 2)
-            modelBuilder.Entity<Kanji>().HasData(
-                new Kanji { Id = 1, Character = "日", Meaning = "Mặt trời, Ngày", SinoVietnamese = "Nhật", Onyomi = "nichi, jitsu", Kunyomi = "hi, -bi, -ka", JlptLevel = 5, StrokeCount = 4 },
-                new Kanji { Id = 2, Character = "月", Meaning = "Mặt trăng, Tháng", SinoVietnamese = "Nguyệt", Onyomi = "getsu, gatsu", Kunyomi = "tsuki", JlptLevel = 5, StrokeCount = 4 },
-                new Kanji { Id = 3, Character = "水", Meaning = "Nước", SinoVietnamese = "Thủy", Onyomi = "sui", Kunyomi = "mizu", JlptLevel = 5, StrokeCount = 4 },
-                new Kanji { Id = 4, Character = "火", Meaning = "Lửa", SinoVietnamese = "Hỏa", Onyomi = "ka", Kunyomi = "hi, -bi, ho-", JlptLevel = 5, StrokeCount = 4 },
-                new Kanji { Id = 5, Character = "木", Meaning = "Cây, Gỗ", SinoVietnamese = "Mộc", Onyomi = "moku, boku", Kunyomi = "ki, ko-", JlptLevel = 5, StrokeCount = 4 },
-                new Kanji { Id = 6, Character = "学", Meaning = "Học tập", SinoVietnamese = "Học", Onyomi = "gaku", Kunyomi = "mana-bu", JlptLevel = 5, StrokeCount = 8 },
-                new Kanji { Id = 7, Character = "生", Meaning = "Sinh ra, Sống", SinoVietnamese = "Sinh", Onyomi = "sei, shou", Kunyomi = "i-kiru, u-mu, nama", JlptLevel = 5, StrokeCount = 5 }
-            );
+            // 2. SEED KANJIS (Summoning the new N5 Kanji list)
+            modelBuilder.Entity<Kanji>().HasData(KanjiN5Seeder.GetN5Kanjis());
 
-            // 3. SEED VOCABULARY (Bảng gốc 3)
+            // 3. SEED VOCABULARY
             modelBuilder.Entity<Vocabulary>().HasData(
-                new Vocabulary { Id = 1, Word = "学生", Reading = "がくせい", Romaji = "gakusei", Meaning = "Học sinh, Sinh viên" }
+                new Vocabulary { Id = 1, Word = "学生", Reading = "がくせい", Romaji = "gakusei", Meaning = "Student" }
             );
 
-            // 4. SEED KANJI-RADICAL JOINS (Bảng trung gian)
-            modelBuilder.Entity<KanjiRadical>().HasData(
-                new KanjiRadical { KanjiId = 1, RadicalId = 72 }, // 日 contains 日 (Radical 72)
-                new KanjiRadical { KanjiId = 2, RadicalId = 74 }, // 月 contains 月 (Radical 74)
-                new KanjiRadical { KanjiId = 3, RadicalId = 85 }, // 水 contains 水 (Radical 85)
-                new KanjiRadical { KanjiId = 4, RadicalId = 86 }, // 火 contains 火 (Radical 86)
-                new KanjiRadical { KanjiId = 5, RadicalId = 75 }, // 木 contains 木 (Radical 75)
-                new KanjiRadical { KanjiId = 6, RadicalId = 39 }, // 学 contains 子 (Radical 39)
-                new KanjiRadical { KanjiId = 7, RadicalId = 100 } // 生 contains 生 (Radical 100)
-            );
-
-            // 5. SEED KANJI-VOCABULARY JOINS (Bảng trung gian)
-            modelBuilder.Entity<KanjiVocabulary>().HasData(
-                new KanjiVocabulary { KanjiId = 6, VocabularyId = 1 },
-                new KanjiVocabulary { KanjiId = 7, VocabularyId = 1 }
-            );
+            // IMPORTANT NOTE: 
+            // The old seed data for KanjiRadical and KanjiVocabulary has been removed.
+            // Because we deleted the old 7 Kanjis, the old IDs (like KanjiId = 6) no longer exist or point to different characters.
+            // Keeping the old joins would cause a Foreign Key constraint violation during database update.
+            // We will re-establish these connections later when the data stabilizes.
         }
     }
 }

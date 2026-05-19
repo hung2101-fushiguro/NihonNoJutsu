@@ -8,121 +8,187 @@
 
 <PageTitle>Hành Trình Chinh Phục Kanji - KanjiMaster</PageTitle>
 
-<section class="flex flex-col items-center text-center gap-6 pt-8 mb-12">
-    <h1 class="text-4xl md:text-5xl font-bold text-on-surface drop-shadow-[0_0_15px_rgba(0,194,255,0.3)]">Hành Trình Chinh Phục Kanji</h1>
-    <div class="w-full max-w-3xl mt-4">
-        <div class="relative flex items-center bg-surface-container border border-thuong rounded-xl focus-within:shadow-[0_0_15px_rgba(0,194,255,0.5)] transition-all overflow-hidden">
-            <span class="material-symbols-outlined text-thuong ml-4">search</span>
-            <input type="text"
-                   class="w-full bg-transparent border-none text-on-surface p-4 focus:ring-0 text-lg outline-none"
-                   placeholder="Nhập Romaji (vd: gakusei) hoặc Kanji..."
-                   @bind="SearchTerm"
-                   @bind:event="oninput" />
-        </div>
-    </div>
-</section>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-4 pb-12">
 
-@if (isLoading)
-{
-    <div class="flex flex-col items-center justify-center mt-12">
-        <span class="material-symbols-outlined animate-spin text-4xl text-thuong mb-2">progress_activity</span>
-        <p class="text-on-surface-variant animate-pulse font-bold tracking-widest uppercase">Đang phân tích cấu trúc...</p>
-    </div>
-}
-else if (breakdownResult != null)
-{
-    <section class="w-full max-w-5xl mx-auto">
-        <div class="bg-surface/60 backdrop-blur-xl rounded-xl overflow-hidden border border-thuong shadow-[0_0_20px_rgba(0,194,255,0.15)]">
-            <div class="bg-thuong/20 text-thuong px-6 py-4 font-bold flex items-center gap-2 border-b border-thuong/30">
-                <span class="material-symbols-outlined">analytics</span>
-                Vocabulary Breakdown Analysis
+    <aside class="lg:col-span-3 space-y-6">
+        <div class="bg-surface/40 backdrop-blur-md border border-outline-variant rounded-2xl p-6 sticky top-[100px] shadow-[0_0_20px_rgba(0,194,255,0.05)]">
+            <h2 class="text-sm font-bold text-thuong uppercase tracking-widest mb-5 flex items-center gap-3">
+                <img src="/images/sharingan.png"
+                     alt="Sharingan"
+                     class="h-6 w-auto object-contain" />
+             Tìm Kiếm
+            </h2>
+
+            <div class="relative flex items-center bg-surface-container-low border border-outline-variant rounded-xl focus-within:border-thuong focus-within:shadow-[0_0_15px_rgba(0,194,255,0.3)] transition-all overflow-hidden mb-6">
+                <span class="material-symbols-outlined text-on-surface-variant ml-3">search</span>
+                <input type="text"
+                       class="w-full bg-transparent border-none text-on-surface py-3 px-3 focus:ring-0 text-sm outline-none placeholder:text-on-surface-variant/50"
+                       placeholder="Romaji (gakusei) hoặc Kanji..."
+                       @bind="SearchTerm"
+                       @bind:event="oninput" />
             </div>
-            <div class="p-8 flex flex-col md:flex-row gap-8">
-                <div class="flex flex-col items-center justify-center bg-surface-container/50 rounded-xl p-8 border border-white/5 w-full md:w-1/3">
-                    <div class="text-[80px] leading-none font-bold text-thuong mb-4 drop-shadow-[0_0_20px_rgba(0,194,255,0.4)]">@breakdownResult.Word</div>
-                    <div class="flex flex-col items-center gap-1 text-center">
-                        <span class="text-xs font-bold text-tu tracking-widest uppercase">Reading</span>
-                        <span class="text-xl text-on-surface">@breakdownResult.Reading</span>
-                        <span class="text-outline text-sm">@breakdownResult.Romaji</span>
-                        <div class="mt-4 px-4 py-2 bg-tu/20 text-tu rounded-full text-sm font-bold border border-tu/30">@breakdownResult.Meaning</div>
-                    </div>
-                </div>
 
-                <div class="flex flex-col gap-4 w-full md:w-2/3">
-                    <h3 class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-2">Decomposed Kanjis</h3>
-                    @foreach (var kanji in breakdownResult.BrokenDownKanjis)
+            <div class="pt-4 border-t border-outline-variant/50">
+                <h2 class="text-sm font-bold text-on-surface-variant uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-tu">category</span>
+                    Tra theo Bộ Thủ
+                </h2>
+                <div class="grid grid-cols-4 gap-2">
+                    @* Ảo ảnh giữ chỗ cho tính năng Bộ Thủ sau này *@
+                    @foreach (var radical in new[] { "一", "丨", "丶", "丿", "乙", "亅", "二", "亠" })
                     {
-                        <div class="flex items-center bg-surface-container rounded-lg border border-white/5 p-4 hover:border-thuong hover:bg-surface-container-high transition-all cursor-pointer group"
-                             @onclick="() => HandleKanjiClick(0, kanji.Id)">
-                            <div class="text-5xl font-bold text-thuong mr-6 w-16 text-center group-hover:scale-110 transition-transform">@kanji.Character</div>
-                            <div class="flex flex-col flex-grow">
-                                <span class="font-bold text-on-surface text-lg mb-1">@kanji.SinoVietnamese</span>
-                                <span class="text-on-surface-variant text-sm">@kanji.Meaning</span>
-                            </div>
-                        </div>
+                        <button class="aspect-square flex items-center justify-center bg-surface-container rounded-lg border border-outline-variant hover:border-tu hover:text-tu transition-all text-lg font-kanji text-on-surface-variant">
+                            @radical
+                        </button>
                     }
                 </div>
             </div>
         </div>
-    </section>
-}
-else if (kanjis != null && !kanjis.Any())
-{
-    <div class="text-center mt-12 p-8 bg-surface-container rounded-xl border border-hach/30 max-w-2xl mx-auto">
-        <span class="material-symbols-outlined text-5xl text-hach mb-4">search_off</span>
-        <h4 class="text-on-surface text-xl font-bold">Không tìm thấy Kanji hoặc Từ vựng nào khớp với năng lượng này.</h4>
-    </div>
-}
-else if (kanjis != null)
-{
-    <section class="mt-8">
-        <h2 class="text-2xl font-bold text-on-surface mb-6 flex items-center gap-2">
-            <span class="material-symbols-outlined text-thuong">grid_view</span>
-            Kanji Khám Phá
-        </h2>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @for (int i = 0; i < kanjis.Count; i++)
-            {
-                var currentId = kanjis[i].Id;
-                var currentIndex = i;
-                var kanji = kanjis[i];
-                var isLocked = !isAuthenticated && currentIndex >= 5;
+    </aside>
 
-                @if (isLocked)
-                {
-                    <div class="bg-surface-container-lowest/80 rounded-xl p-6 flex flex-col items-center justify-center text-center opacity-80 border border-outline-variant/50 cursor-pointer hover:border-hach transition-colors h-[220px]"
-                         @onclick="() => HandleKanjiClick(currentIndex, currentId)">
-                        <span class="material-symbols-outlined text-5xl text-hach mb-4 opacity-50">lock</span>
-                        <div class="font-bold text-on-surface text-xl mb-2">[ PHONG ẤN ]</div>
-                        <div class="text-on-surface-variant text-sm">Vui lòng đăng nhập để mở khóa giới hạn.</div>
-                    </div>
-                }
-                else
-                {
-                    <div class="bg-surface/40 backdrop-blur-md rounded-xl p-6 flex flex-col items-center text-center border border-outline-variant hover:border-thuong hover:-translate-y-1 hover:shadow-[0_0_20px_rgba(0,194,255,0.15)] transition-all group cursor-pointer h-[220px]"
-                         @onclick="() => HandleKanjiClick(currentIndex, currentId)">
-                        <div class="absolute top-4 right-4 px-2 py-1 bg-tu/20 text-tu rounded text-xs font-bold border border-tu/30">N@(kanji.JlptLevel)</div>
-                        <div class="text-[70px] leading-none font-bold text-thuong mt-2 mb-2 group-hover:drop-shadow-[0_0_15px_rgba(0,194,255,0.6)] transition-all">@kanji.Character</div>
-                        <div class="font-bold text-on-surface text-xl mb-1">@kanji.SinoVietnamese</div>
-                        <div class="text-on-surface-variant text-sm line-clamp-2">@kanji.Meaning</div>
-                    </div>
-                }
-            }
+    <main class="lg:col-span-9">
+
+        <div class="mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-on-surface drop-shadow-[0_0_15px_rgba(0,194,255,0.3)]">Kho Tàng Chú Thuật</h1>
+            <p class="text-on-surface-variant mt-2">Hấp thụ tinh hoa Hán tự từ cấp độ cơ bản đến đặc cấp.</p>
         </div>
-    </section>
-}
+
+        @if (isLoading)
+        {
+            <div class="flex flex-col items-center justify-center py-20 bg-surface/20 rounded-2xl border border-outline-variant">
+                <span class="material-symbols-outlined animate-spin text-4xl text-thuong mb-3">progress_activity</span>
+                <p class="text-on-surface-variant animate-pulse font-bold tracking-widest uppercase text-sm">Đang phân tích cấu trúc...</p>
+            </div>
+        }
+        else if (breakdownResult != null)
+        {
+            <div class="bg-surface/60 backdrop-blur-xl rounded-2xl overflow-hidden border border-thuong shadow-[0_0_20px_rgba(0,194,255,0.15)] animate-fade-in">
+                <div class="bg-thuong/10 text-thuong px-6 py-4 font-bold flex items-center gap-2 border-b border-thuong/20 text-sm uppercase tracking-widest">
+                    <span class="material-symbols-outlined">analytics</span>
+                    Giải Mã Cấu Trúc
+                </div>
+                <div class="p-6 md:p-8 flex flex-col md:flex-row gap-8">
+                    <div class="flex flex-col items-center justify-center bg-surface-container-low rounded-xl p-8 border border-outline-variant w-full md:w-1/3 shadow-inner">
+                        <div class="text-[60px] md:text-[80px] leading-none font-bold text-thuong mb-4 drop-shadow-[0_0_20px_rgba(0,194,255,0.4)]">@breakdownResult.Word</div>
+                        <div class="flex flex-col items-center gap-1 text-center">
+                            <span class="text-[10px] font-bold text-tu tracking-widest uppercase">Reading</span>
+                            <span class="text-lg text-on-surface font-bold">@breakdownResult.Reading</span>
+                            <span class="text-on-surface-variant text-sm">@breakdownResult.Romaji</span>
+                            <div class="mt-4 px-4 py-2 bg-tu/10 text-tu rounded-lg text-sm font-bold border border-tu/30">@breakdownResult.Meaning</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-3 w-full md:w-2/3">
+                        <h3 class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1">Kanji Cấu Thành</h3>
+                        @foreach (var kanji in breakdownResult.BrokenDownKanjis)
+                        {
+                            <div class="flex items-center bg-surface-container rounded-xl border border-outline-variant p-4 hover:border-thuong hover:bg-surface-container-high transition-all cursor-pointer group"
+                                 @onclick="() => HandleKanjiClick(0, kanji.Id)">
+                                <div class="text-4xl font-kanji font-bold text-thuong mr-6 w-12 text-center group-hover:scale-110 transition-transform group-hover:drop-shadow-[0_0_10px_rgba(0,194,255,0.5)]">@kanji.Character</div>
+                                <div class="flex flex-col flex-grow">
+                                    <span class="font-bold text-on-surface text-lg leading-tight">@kanji.SinoVietnamese</span>
+                                    <span class="text-on-surface-variant text-sm mt-1">@kanji.Meaning</span>
+                                </div>
+                                <span class="material-symbols-outlined text-on-surface-variant group-hover:text-thuong transition-colors">chevron_right</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+        else if (DisplayedKanjis != null && !DisplayedKanjis.Any())
+        {
+            <div class="text-center py-20 bg-surface/20 rounded-2xl border border-hach/30">
+                <span class="material-symbols-outlined text-5xl text-hach mb-4">search_off</span>
+                <h4 class="text-on-surface text-lg font-bold">Không tìm thấy Chakra nào khớp với yêu cầu.</h4>
+            </div>
+        }
+        else if (DisplayedKanjis != null)
+        {
+            @if (string.IsNullOrWhiteSpace(SearchTerm))
+            {
+                <div class="flex flex-wrap gap-2 mb-6">
+                    @foreach (var level in new[] { 5, 4, 3, 2, 1 })
+                    {
+                        var isActive = currentJlptLevel == level;
+                        <button @onclick="() => SelectJlptLevel(level)"
+                                class="px-5 py-2.5 rounded-lg font-bold text-sm transition-all @(isActive ? "bg-thuong text-white shadow-[0_0_15px_rgba(0,194,255,0.4)] border-thuong" : "bg-surface-container border border-outline-variant text-on-surface-variant hover:border-thuong hover:text-thuong")">
+                            N@(level)
+                        </button>
+                    }
+                </div>
+            }
+
+            <div class="bg-surface/30 backdrop-blur-sm border border-outline-variant rounded-2xl p-6">
+                <div class="flex justify-between items-end mb-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-on-surface">
+                            @(string.IsNullOrWhiteSpace(SearchTerm) ? $"Cấp độ N{currentJlptLevel}" : "Kết quả tìm kiếm")
+                        </h3>
+                        <p class="text-on-surface-variant text-xs mt-1">@(DisplayedKanjis.Count) ấn chú được tìm thấy</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12 gap-2 md:gap-3">
+                    @for (int i = 0; i < DisplayedKanjis.Count; i++)
+                    {
+                        var currentId = DisplayedKanjis[i].Id;
+                        var currentIndex = i;
+                        var kanji = DisplayedKanjis[i];
+
+                        // CORE SECURITY LOGIC: Lock based on currentId instead of currentIndex to prevent search bypass
+                        var isLocked = !isAuthenticated && currentId > 5;
+
+                        @if (isLocked)
+                        {
+                            <div class="group relative aspect-square bg-surface-container-lowest/60 rounded-lg flex flex-col items-center justify-center text-center border border-outline-variant/50 cursor-pointer hover:border-hach hover:bg-hach/5 transition-all overflow-hidden"
+                                 @onclick="() => HandleKanjiClick(currentIndex, currentId)">
+
+                                <img src="/images/phong-an.png"
+                                     alt="Phong Ấn"
+                                     class="w-8 h-8 mb-1 opacity-70 group-hover:opacity-100 group-hover:scale-110 group-hover:-translate-y-1 transition-all z-10 object-contain drop-shadow-[0_0_8px_rgba(255,51,102,0.5)]" />
+
+                                <div class="font-bold text-on-surface-variant text-[8px] uppercase tracking-widest group-hover:text-hach transition-colors z-10">Phong ấn</div>
+
+                                <span class="absolute text-4xl font-kanji text-on-surface opacity-5 group-hover:opacity-10 transition-opacity pointer-events-none">@kanji.Character</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="group relative aspect-square bg-surface-container border border-outline-variant rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-thuong hover:bg-surface-container-high hover:shadow-[0_0_15px_rgba(0,194,255,0.15)] hover:-translate-y-0.5 transition-all overflow-hidden"
+                                 @onclick="() => HandleKanjiClick(currentIndex, currentId)">
+
+                                <div class="absolute top-1 right-1 px-1 py-0.5 bg-tu/10 text-tu rounded text-[8px] font-bold border border-tu/20">N@(kanji.JlptLevel)</div>
+
+                                <span class="text-2xl md:text-3xl font-kanji text-on-surface group-hover:text-thuong transition-colors group-hover:drop-shadow-[0_0_8px_rgba(0,194,255,0.6)]">@kanji.Character</span>
+
+                                <div class="absolute bottom-0 w-full bg-surface-container-highest/90 backdrop-blur-md py-1.5 translate-y-full group-hover:translate-y-0 transition-transform flex items-center justify-center">
+                                    <p class="text-[9px] font-bold text-white truncate px-1">@kanji.SinoVietnamese</p>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        }
+    </main>
+</div>
 
 @code {
     private List<KanjiDto>? kanjis;
     private RomajiBreakdownDto? breakdownResult;
-    
+
     private bool isLoading = true;
     private string _searchTerm = string.Empty;
     private System.Timers.Timer? _debounceTimer;
 
-    // Authentication state variable
     private bool isAuthenticated = false;
+    private int currentJlptLevel = 5; // Mặc định mở Tàng Kinh Các ở N5
+
+    // Thuật thức tự động lọc Kanji theo cấp độ nếu không tìm kiếm
+    private List<KanjiDto>? DisplayedKanjis => string.IsNullOrWhiteSpace(SearchTerm)
+        ? kanjis?.Where(k => k.JlptLevel == currentJlptLevel).ToList()
+        : kanjis;
 
     public string SearchTerm
     {
@@ -137,7 +203,6 @@ else if (kanjis != null)
 
     protected override async Task OnInitializedAsync()
     {
-        // Intercept authentication state on component load
         var authState = await AuthStateProvider.GetAuthenticationStateAsync();
         isAuthenticated = authState.User.Identity?.IsAuthenticated ?? false;
 
@@ -154,6 +219,7 @@ else if (kanjis != null)
         breakdownResult = null;
         try
         {
+            // Tải toàn bộ kho tàng 1 lần duy nhất để tối ưu Chakra
             kanjis = await Http.GetFromJsonAsync<List<KanjiDto>>("api/kanji");
         }
         catch (Exception ex)
@@ -163,7 +229,13 @@ else if (kanjis != null)
         finally
         {
             isLoading = false;
+            StateHasChanged();
         }
+    }
+
+    private void SelectJlptLevel(int level)
+    {
+        currentJlptLevel = level;
     }
 
     private async Task ExecuteSearchAsync()
@@ -177,16 +249,19 @@ else if (kanjis != null)
             {
                 if (string.IsNullOrWhiteSpace(_searchTerm))
                 {
+                    // Khi người dùng xóa trắng ô tìm kiếm, ép buộc hệ thống
+                    // phải dọn dẹp kết quả tìm kiếm và triệu hồi lại TẤT CẢ Kanji
+                    breakdownResult = null;
                     await LoadAllKanjisAsync();
                     return;
                 }
 
                 var breakdownResponse = await Http.GetAsync($"api/search/romaji?q={Uri.EscapeDataString(_searchTerm)}");
-                
+
                 if (breakdownResponse.IsSuccessStatusCode)
                 {
                     breakdownResult = await breakdownResponse.Content.ReadFromJsonAsync<RomajiBreakdownDto>();
-                    kanjis = null;
+                    kanjis = null; // Ẩn lưới Kanji
                 }
                 else
                 {
@@ -206,17 +281,15 @@ else if (kanjis != null)
         });
     }
 
-    // Single central method to handle navigation and gatekeeping
     private void HandleKanjiClick(int index, int kanjiId)
     {
-        if (!isAuthenticated && index >= 5)
+        // Chặn bằng ID thay vì Index
+        if (!isAuthenticated && kanjiId > 5)
         {
-            // Redirect to login page if user is a guest trying to access locked content
             Navigation.NavigateTo("/login");
         }
         else
         {
-            // Allow access to the detail page
             Navigation.NavigateTo($"/kanji/{kanjiId}");
         }
     }

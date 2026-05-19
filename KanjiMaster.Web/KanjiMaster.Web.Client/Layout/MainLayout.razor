@@ -13,7 +13,11 @@
         <div class="max-w-container-max mx-auto flex justify-between items-center">
             
             <div class="flex items-center gap-8">
-                <a href="/" class="text-2xl font-bold text-thuong drop-shadow-[0_0_8px_rgba(0,194,255,0.6)]">KanjiMaster</a>
+                <a href="/" class="flex items-center gap-2 group">
+                    <img src="/images/logo.png"
+                         alt="NihonNoJutsu Logo"
+                         class="h-10 md:h-12 w-auto object-contain drop-shadow-[0_0_10px_rgba(0,194,255,0.4)] group-hover:drop-shadow-[0_0_15px_rgba(0,194,255,0.8)] group-hover:scale-105 transition-all duration-300" />
+                </a>
                 <nav class="hidden md:flex gap-6 items-center">
                     <NavLink href="/" Match="NavLinkMatch.All" ActiveClass="text-thuong border-b-2 border-thuong" class="text-on-surface-variant hover:text-thuong font-bold pb-1 transition-all">Trang Chủ</NavLink>
                     <NavLink href="/radicals" ActiveClass="text-thuong border-b-2 border-thuong" class="text-on-surface-variant hover:text-thuong font-bold pb-1 transition-all">Tàng Kinh Các</NavLink>
@@ -42,10 +46,18 @@
                                     Bản Ngã Chi Kính
                                 </NavLink>
                             </NotAuthorized>
+
                             <Authorized>
-                                <NavLink href="/admin" ActiveClass="bg-hach text-white" class="px-4 py-2 rounded-lg text-hach border border-hach hover:bg-hach hover:text-white transition-all font-bold text-sm shadow-[0_0_10px_rgba(255,51,102,0.2)]">
-                                    Lãnh Địa
-                                </NavLink>
+                                <div class="flex items-center gap-2">
+                                    <NavLink href="/profile" ActiveClass="bg-thuong text-white" class="px-4 py-2 rounded-lg text-thuong border border-thuong hover:bg-thuong hover:text-white transition-all font-bold text-sm">
+                                        Quan Trắc Giả
+                                    </NavLink>
+
+                                    <NavLink href="/admin/kanji" ActiveClass="bg-hach text-white" class="px-4 py-2 rounded-lg text-hach border border-hach hover:bg-hach hover:text-white transition-all font-bold text-sm shadow-[0_0_10px_rgba(255,51,102,0.2)] flex items-center gap-1">
+                                        <span class="material-symbols-outlined text-sm text-current">admin_panel_settings</span>
+                                        Lãnh Địa
+                                    </NavLink>
+                                </div>
                             </Authorized>
                         </AuthorizeView>
 

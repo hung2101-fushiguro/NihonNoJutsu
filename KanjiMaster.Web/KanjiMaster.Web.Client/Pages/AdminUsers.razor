@@ -1,0 +1,9 @@
+﻿@page "/admin/users"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin")]
+@layout AdminLayout
+
+<div class="bg-surface/60 backdrop-blur-md border border-outline-variant rounded-xl p-8">
+    <h2 class="text-2xl font-bold text-thuong">Quản Lý Thuật Sư (Users)</h2>
+    <p class="text-on-surface-variant mt-4">Khu vực phân quyền, ban tước hiệu và quản lý thông tin học viên.</p>
+</div>

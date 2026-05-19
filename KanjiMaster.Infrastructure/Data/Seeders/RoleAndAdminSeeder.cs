@@ -22,8 +22,8 @@ namespace KanjiMaster.Infrastructure.Data.Seeders
             }
 
             // ── BƯỚC 2: Tạo tài khoản Admin mặc định nếu chưa tồn tại ──
-            const string adminEmail = "";
-            const string adminPassword = "";
+            const string adminEmail = "admin@kanjimaster.dev";
+            const string adminPassword = "Admin@KanjiMaster2025!";
 
             var existingAdmin = await userManager.FindByEmailAsync(adminEmail);
 

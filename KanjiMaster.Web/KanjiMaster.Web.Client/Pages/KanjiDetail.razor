@@ -4,13 +4,18 @@
 @using WanaKanaShaapu
 @inject HttpClient Http
 @inject NavigationManager Navigation
+@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationStateProvider AuthStateProvider
 
 <PageTitle>Chi tiết Kanji - KanjiMaster</PageTitle>
 
-<main class="max-w-container-max mx-auto mt-8">
+<main class="max-w-container-max mx-auto mt-8 px-4">
     <div class="mb-8">
-        <button @onclick="GoBack" class="flex items-center gap-2 px-4 py-2 rounded-lg border border-outline-variant text-on-surface-variant hover:border-thuong hover:text-thuong transition-all group">
-            <span class="material-symbols-outlined text-body-md group-hover:-translate-x-1 transition-transform">arrow_back</span>
+        <button @onclick="GoBack"
+                class="flex items-center gap-2 px-4 py-2 rounded-lg border border-outline-variant text-on-surface-variant hover:border-thuong hover:text-thuong transition-all group">
+            <span class="material-symbols-outlined text-body-md group-hover:-translate-x-1 transition-transform">
+                arrow_back
+            </span>
             <span class="font-bold">Quay lại danh sách</span>
         </button>
     </div>
@@ -18,112 +23,177 @@
     @if (isLoading)
     {
         <div class="flex flex-col items-center justify-center mt-20">
-            <span class="material-symbols-outlined animate-spin text-5xl text-thuong mb-4">progress_activity</span>
-            <p class="text-on-surface-variant animate-pulse font-bold tracking-widest uppercase">Đang đồng bộ năng lượng...</p>
+            <span class="material-symbols-outlined animate-spin text-4xl text-thuong mb-4">
+                progress_activity
+            </span>
+            <p class="text-on-surface-variant animate-pulse font-bold tracking-widest uppercase text-sm">
+                Đang đồng bộ năng lượng...
+            </p>
         </div>
     }
     else if (kanji == null)
     {
         <div class="bg-hach-dim border border-hach text-hach p-6 rounded-xl text-center mt-10 max-w-2xl mx-auto flex flex-col items-center">
-            <span class="material-symbols-outlined text-5xl mb-4">error</span>
-            <h3 class="text-2xl font-bold">Thuật thức đã bị thất truyền</h3>
-            <p>Không tìm thấy thông tin Kanji này trong cơ sở dữ liệu.</p>
+            <span class="material-symbols-outlined text-4xl mb-4">error</span>
+            <h3 class="text-xl font-bold">Thuật thức đã bị thất truyền</h3>
+            <p class="text-sm">Không tìm thấy thông tin Kanji này trong cơ sở dữ liệu.</p>
         </div>
     }
     else
     {
-        <div class="flex flex-col lg:flex-row gap-8 mb-8">
-            <div class="lg:w-[40%] bg-surface/40 backdrop-blur-xl rounded-xl p-8 flex flex-col items-center justify-center relative min-h-[400px] border border-thuong/20">
-                <div class="absolute w-64 h-64 bg-thuong/10 rounded-full blur-3xl z-0 animate-pulse"></div>
-                <div class="z-10 text-center">
-                    <h2 class="text-[140px] font-bold text-on-surface drop-shadow-[0_0_20px_rgba(0,194,255,0.8)] leading-none mb-4">@kanji.Character</h2>
-                    <div class="inline-flex items-center gap-2 bg-hach/10 border border-hach/30 px-6 py-2 rounded-full mt-4">
-                        <span class="text-sm font-bold text-hach tracking-widest uppercase">JLPT N@(kanji.JlptLevel)</span>
-                    </div>
-                </div>
-            </div>
+        <div class="bg-surface/40 backdrop-blur-md rounded-2xl p-8 border border-outline-variant mb-8 relative overflow-hidden">
+            <div class="absolute -top-20 -right-20 w-64 h-64 bg-thuong/5 rounded-full blur-3xl z-0 pointer-events-none"></div>
 
-            <div class="lg:w-[60%] flex flex-col gap-6">
-                <div class="bg-surface/40 backdrop-blur-md rounded-xl p-8 border border-outline-variant">
-                    <h3 class="text-4xl font-bold text-thuong mb-2">@kanji.SinoVietnamese</h3>
-                    <p class="text-xl text-on-surface-variant mb-6">@kanji.Meaning</p>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="bg-surface-container/50 p-4 rounded-lg border border-outline-variant/30">
-                            <h4 class="text-xs font-bold text-outline mb-2 uppercase tracking-widest">ONYOMI (KATAKANA)</h4>
-                            <div class="flex flex-wrap gap-2">
-                                <span class="bg-surface-container text-on-surface px-3 py-1 rounded-md text-lg border border-thuong/20 font-bold">
-                                    @(string.IsNullOrEmpty(kanji.Onyomi) ? "Không có" : WanaKana.ToKatakana(kanji.Onyomi))
-                                </span>
-                            </div>
-                        </div>
-                        <div class="bg-surface-container/50 p-4 rounded-lg border border-outline-variant/30">
-                            <h4 class="text-xs font-bold text-outline mb-2 uppercase tracking-widest">KUNYOMI (HIRAGANA)</h4>
-                            <div class="flex flex-wrap gap-2">
-                                <span class="bg-surface-container text-on-surface px-3 py-1 rounded-md text-lg border border-thuong/20 font-bold">
-                                    @(string.IsNullOrEmpty(kanji.Kunyomi) ? "Không có" : WanaKana.ToHiragana(kanji.Kunyomi))
-                                </span>
-                            </div>
-                        </div>
-                    </div>
+            <div class="relative z-10">
+
+                <!-- HEADER -->
+                <div class="flex flex-wrap items-center gap-4 md:gap-8 mb-8 border-b border-outline-variant/30 pb-6">
+
+                    <h2 class="text-[64px] md:text-[80px] font-bold text-on-surface leading-none">
+                        @kanji.Character
+                    </h2>
+
+                    <span class="text-3xl text-on-surface-variant font-light hidden md:inline-block">-</span>
+
+                    <h2 class="text-3xl md:text-4xl font-bold text-thuong uppercase tracking-widest drop-shadow-[0_0_15px_rgba(0,194,255,0.4)]">
+                        @kanji.SinoVietnamese
+                    </h2>
                 </div>
 
-                <div class="bg-surface/40 backdrop-blur-md rounded-xl p-8 border border-outline-variant">
-                    <h4 class="text-xl font-bold text-on-surface mb-4">Bộ thủ cấu thành</h4>
-                    @if (kanji.Radicals != null && kanji.Radicals.Any())
+                <!-- INFO -->
+                <div class="flex flex-col gap-4 text-base md:text-lg">
+
+                    <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+                        <span class="font-semibold text-on-surface-variant sm:w-40 shrink-0">Ý nghĩa:</span>
+                        <span class="text-thuong font-bold">@kanji.Meaning</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+                        <span class="font-semibold text-on-surface-variant sm:w-40 shrink-0">Trình độ JLPT:</span>
+                        <span class="text-thuong font-bold">N@(kanji.JlptLevel)</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+                        <span class="font-semibold text-on-surface-variant sm:w-40 shrink-0">Số nét:</span>
+                        <span class="text-thuong font-bold">@kanji.StrokeCount</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+                        <span class="font-semibold text-on-surface-variant sm:w-40 shrink-0">Âm Kun:</span>
+                        <span class="text-thuong font-bold tracking-wider">
+                            @(string.IsNullOrEmpty(kanji.Kunyomi) ? "Không có" : WanaKana.ToHiragana(kanji.Kunyomi))
+                        </span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+                        <span class="font-semibold text-on-surface-variant sm:w-40 shrink-0">Âm On:</span>
+                        <span class="text-thuong font-bold tracking-wider">
+                            @(string.IsNullOrEmpty(kanji.Onyomi) ? "Không có" : WanaKana.ToKatakana(kanji.Onyomi))
+                        </span>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(kanji.Hint))
                     {
-                        <div class="flex flex-wrap gap-4">
-                            @foreach (var radical in kanji.Radicals)
-                            {
-                                <div class="bg-surface-container p-4 rounded-lg border border-outline-variant/30 flex items-center gap-4 hover:border-tu hover:shadow-[0_0_15px_rgba(157,0,255,0.2)] transition-all">
-                                    <span class="text-4xl font-bold text-tu">@radical.Character</span>
-                                    <div>
-                                        <p class="text-lg font-bold text-on-surface">@radical.SinoVietnamese</p>
-                                        <p class="text-sm text-outline">@radical.Meaning (@radical.StrokeCount nét)</p>
-                                    </div>
-                                </div>
-                            }
+                        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 mt-2">
+                            <span class="font-semibold text-on-surface-variant sm:w-40 shrink-0">Gợi ý cách nhớ:</span>
+                            <span class="text-tu font-medium">@kanji.Hint</span>
                         </div>
-                    }
-                    else
-                    {
-                        <p class="text-on-surface-variant italic">Không có thông tin bộ thủ.</p>
                     }
                 </div>
             </div>
         </div>
 
-        <div class="bg-surface/40 backdrop-blur-md rounded-xl p-8 mb-12 border border-outline-variant">
-            <h4 class="text-2xl font-bold text-on-surface mb-6 flex items-center gap-2 border-b border-outline-variant/30 pb-4">
-                <span class="material-symbols-outlined text-thuong text-3xl">book</span>
-                Ví dụ từ vựng
-            </h4>
-            
-            @if (kanji.Vocabularies != null && kanji.Vocabularies.Any())
-            {
-                <div class="space-y-4">
-                    @foreach (var vocab in kanji.Vocabularies)
-                    {
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between p-5 bg-surface-container/30 rounded-lg border border-transparent hover:border-thuong/40 hover:bg-surface-container/50 transition-all">
-                            <div class="flex items-baseline gap-4 mb-2 sm:mb-0">
-                                <span class="text-3xl font-bold text-thuong drop-shadow-[0_0_8px_rgba(0,194,255,0.3)]">@vocab.Word</span>
-                                <span class="text-on-surface-variant">@vocab.Reading (@vocab.Romaji)</span>
+        <!-- RADICAL + VOCAB -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+
+            <!-- RADICAL -->
+            <div class="bg-surface/40 backdrop-blur-md rounded-xl p-8 border border-outline-variant h-fit">
+                <h4 class="text-lg font-bold text-on-surface mb-6 border-b border-outline-variant/30 pb-4">
+                    Bộ thủ cấu thành
+                </h4>
+
+                @if (kanji.Radicals != null && kanji.Radicals.Any())
+                {
+                    <div class="flex flex-col gap-3">
+                        @foreach (var radical in kanji.Radicals)
+                        {
+                            <div class="bg-surface-container p-4 rounded-lg border border-outline-variant/30 flex items-center gap-4 hover:border-tu transition-all">
+
+                                <span class="text-3xl font-bold text-tu w-10 text-center">
+                                    @radical.Character
+                                </span>
+
+                                <div>
+                                    <p class="text-base font-bold text-on-surface">
+                                        @radical.SinoVietnamese
+                                    </p>
+                                    <p class="text-sm text-outline">
+                                        @radical.Meaning (@radical.StrokeCount nét)
+                                    </p>
+                                </div>
+
                             </div>
-                            <div class="text-on-surface text-lg text-right sm:text-left">@vocab.Meaning</div>
-                        </div>
-                    }
-                </div>
-            }
-            else
-            {
-                <p class="text-on-surface-variant italic">Chưa có ví dụ từ vựng cho Kanji này.</p>
-            }
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-on-surface-variant italic text-sm">
+                        Không có thông tin bộ thủ.
+                    </p>
+                }
+            </div>
+
+            <!-- VOCAB -->
+            <div class="bg-surface/40 backdrop-blur-md rounded-xl p-8 border border-outline-variant">
+
+                <h4 class="text-lg font-bold text-on-surface mb-6 border-b border-outline-variant/30 pb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-thuong">book</span>
+                    Từ vựng minh họa
+                </h4>
+
+                @if (kanji.Vocabularies != null && kanji.Vocabularies.Any())
+                {
+                    <div class="space-y-3">
+
+                        @foreach (var vocab in kanji.Vocabularies)
+                        {
+                            <div class="p-4 bg-surface-container-low rounded-lg border border-transparent hover:border-thuong/40 transition-all">
+
+                                <div class="flex flex-col xl:flex-row xl:items-baseline justify-between gap-2">
+
+                                    <div class="flex items-baseline gap-3">
+                                        <span class="text-xl font-bold text-thuong">
+                                            @vocab.Word
+                                        </span>
+                                        <span class="text-sm text-on-surface-variant">
+                                            @vocab.Reading
+                                        </span>
+                                    </div>
+
+                                    <div class="text-sm md:text-base text-on-surface">
+                                        @vocab.Meaning
+                                    </div>
+
+                                </div>
+                            </div>
+                        }
+
+                    </div>
+                }
+                else
+                {
+                    <p class="text-on-surface-variant italic text-sm">
+                        Chưa có ví dụ từ vựng cho Kanji này.
+                    </p>
+                }
+            </div>
+
         </div>
     }
 </main>
 
 @code {
-    // This captures the {Id} from the URL route
     [Parameter]
     public int Id { get; set; }
 
@@ -132,6 +202,17 @@
 
     protected override async Task OnInitializedAsync()
     {
+        // 1. Dùng Mắt Thần kiểm tra trạng thái Thẻ Bài của người dùng
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var isAuthenticated = authState.User.Identity?.IsAuthenticated ?? false;
+
+        // 2. TRẬN PHÁP BẢO VỆ: Nếu là Dân Làng (Chưa login) VÀ ID lớn hơn 5 (Ngoài vùng miễn phí)
+        if (!isAuthenticated && Id > 5)
+        {
+            Navigation.NavigateTo("/login");
+            return; // Lập tức dừng mọi thuật thức tải dữ liệu phía dưới
+        }
+
         try
         {
             kanji = await Http.GetFromJsonAsync<KanjiDto>($"api/kanji/{Id}");

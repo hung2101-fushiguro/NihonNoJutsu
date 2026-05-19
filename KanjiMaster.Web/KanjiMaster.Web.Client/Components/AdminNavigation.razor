@@ -1,0 +1,44 @@
+﻿@* File: AdminNavigation.razor *@
+@* Day la thanh menu dieu huong doc nam o cot ben trai cua giao dien Admin *@
+
+<div class="bg-surface/60 backdrop-blur-md border border-outline-variant rounded-xl p-4 flex flex-col gap-2 shadow-[0_4px_20px_rgba(0,0,0,0.1)]">
+
+    <div class="text-xs font-bold text-hach uppercase tracking-widest mb-2 px-2 border-b border-outline-variant/30 pb-2">
+        Điện Quan Trắc
+    </div>
+
+    <NavLink href="/admin/dashboard"
+             class="flex items-center gap-3 px-4 py-3 font-bold text-on-surface-variant hover:text-thuong hover:bg-thuong/10 rounded-lg transition-all"
+             ActiveClass="text-thuong bg-thuong/10 border-l-4 border-thuong">
+        <span class="material-symbols-outlined text-xl">dashboard</span>
+        Kết Giới
+    </NavLink>
+
+    <NavLink href="/admin/kanji"
+             class="flex items-center gap-3 px-4 py-3 font-bold text-on-surface-variant hover:text-thuong hover:bg-thuong/10 rounded-lg transition-all"
+             ActiveClass="text-thuong bg-thuong/10 border-l-4 border-thuong">
+        <span class="material-symbols-outlined text-xl">translate</span>
+        Cổ Văn
+    </NavLink>
+
+    <NavLink href="/admin/vocabulary"
+             class="flex items-center gap-3 px-4 py-3 font-bold text-on-surface-variant hover:text-thuong hover:bg-thuong/10 rounded-lg transition-all"
+             ActiveClass="text-thuong bg-thuong/10 border-l-4 border-thuong">
+        <span class="material-symbols-outlined text-xl">sort_by_alpha</span>
+        Chú Văn
+    </NavLink>
+
+    <NavLink href="/admin/grammar"
+             class="flex items-center gap-3 px-4 py-3 font-bold text-on-surface-variant hover:text-thuong hover:bg-thuong/10 rounded-lg transition-all"
+             ActiveClass="text-thuong bg-thuong/10 border-l-4 border-thuong">
+        <span class="material-symbols-outlined text-xl">menu_book</span>
+        Thuật Thức
+    </NavLink>
+
+    <NavLink href="/admin/users"
+             class="flex items-center gap-3 px-4 py-3 font-bold text-on-surface-variant hover:text-thuong hover:bg-thuong/10 rounded-lg transition-all"
+             ActiveClass="text-thuong bg-thuong/10 border-l-4 border-thuong">
+        <span class="material-symbols-outlined text-xl">group</span>
+        Giả Kim Thuật Sư
+    </NavLink>
+</div>

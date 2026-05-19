@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -7,11 +8,53 @@
 namespace KanjiMaster.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class FinalizeFoundationData : Migration
+    public partial class AddVocabularyHierarchy : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateTable(
+                name: "AspNetRoles",
+                columns: table => new
+                {
+                    Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetRoles", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetUsers",
+                columns: table => new
+                {
+                    Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    DisplayName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AvatarUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Bio = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedEmail = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    EmailConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SecurityStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumberConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    TwoFactorEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    LockoutEnd = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    LockoutEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    AccessFailedCount = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetUsers", x => x.Id);
+                });
+
             migrationBuilder.CreateTable(
                 name: "Kanjis",
                 columns: table => new
@@ -24,7 +67,8 @@ namespace KanjiMaster.Infrastructure.Migrations
                     Onyomi = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Kunyomi = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     JlptLevel = table.Column<int>(type: "int", nullable: false),
-                    StrokeCount = table.Column<int>(type: "int", nullable: false)
+                    StrokeCount = table.Column<int>(type: "int", nullable: false),
+                    Hint = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -56,11 +100,122 @@ namespace KanjiMaster.Infrastructure.Migrations
                     Word = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Reading = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Romaji = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Meaning = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    Meaning = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ExampleSentence = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ExampleTranslation = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    JlptLevel = table.Column<int>(type: "int", nullable: false),
+                    Textbook = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Lesson = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Vocabularies", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetRoleClaims",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    RoleId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    ClaimType = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ClaimValue = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetRoleClaims", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AspNetRoleClaims_AspNetRoles_RoleId",
+                        column: x => x.RoleId,
+                        principalTable: "AspNetRoles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetUserClaims",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    ClaimType = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ClaimValue = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetUserClaims", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AspNetUserClaims_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetUserLogins",
+                columns: table => new
+                {
+                    LoginProvider = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    ProviderKey = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    ProviderDisplayName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetUserLogins", x => new { x.LoginProvider, x.ProviderKey });
+                    table.ForeignKey(
+                        name: "FK_AspNetUserLogins_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetUserRoles",
+                columns: table => new
+                {
+                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    RoleId = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetUserRoles", x => new { x.UserId, x.RoleId });
+                    table.ForeignKey(
+                        name: "FK_AspNetUserRoles_AspNetRoles_RoleId",
+                        column: x => x.RoleId,
+                        principalTable: "AspNetRoles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_AspNetUserRoles_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetUserTokens",
+                columns: table => new
+                {
+                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    LoginProvider = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Value = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetUserTokens", x => new { x.UserId, x.LoginProvider, x.Name });
+                    table.ForeignKey(
+                        name: "FK_AspNetUserTokens_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -113,16 +268,104 @@ namespace KanjiMaster.Infrastructure.Migrations
 
             migrationBuilder.InsertData(
                 table: "Kanjis",
-                columns: new[] { "Id", "Character", "JlptLevel", "Kunyomi", "Meaning", "Onyomi", "SinoVietnamese", "StrokeCount" },
+                columns: new[] { "Id", "Character", "Hint", "JlptLevel", "Kunyomi", "Meaning", "Onyomi", "SinoVietnamese", "StrokeCount" },
                 values: new object[,]
                 {
-                    { 1, "日", 5, "hi, -bi, -ka", "Mặt trời, Ngày", "nichi, jitsu", "Nhật", 4 },
-                    { 2, "月", 5, "tsuki", "Mặt trăng, Tháng", "getsu, gatsu", "Nguyệt", 4 },
-                    { 3, "水", 5, "mizu", "Nước", "sui", "Thủy", 4 },
-                    { 4, "火", 5, "hi, -bi, ho-", "Lửa", "ka", "Hỏa", 4 },
-                    { 5, "木", 5, "ki, ko-", "Cây, Gỗ", "moku, boku", "Mộc", 4 },
-                    { 6, "学", 5, "mana-bu", "Học tập", "gaku", "Học", 8 },
-                    { 7, "生", 5, "i-kiru, u-mu, nama", "Sinh ra, Sống", "sei, shou", "Sinh", 5 }
+                    { 1, "一", null, 5, "hito, hito.tsu", "Một", "ichi, itsu", "Nhất", 1 },
+                    { 2, "二", null, 5, "futa, futa.tsu", "Hai", "ni, ji", "Nhị", 2 },
+                    { 3, "三", null, 5, "mi, mit.tsu", "Ba", "san", "Tam", 3 },
+                    { 4, "四", null, 5, "yon, yot.tsu, yo", "Bốn", "shi", "Tứ", 5 },
+                    { 5, "五", null, 5, "itsu, itsu.tsu", "Năm", "go", "Ngũ", 4 },
+                    { 6, "六", null, 5, "mu, mut.tsu, mui", "Sáu", "roku", "Lục", 4 },
+                    { 7, "七", null, 5, "nana, nana.tsu, nano", "Bảy", "shichi", "Thất", 2 },
+                    { 8, "八", null, 5, "ya, yat.tsu, you", "Tám", "hachi", "Bát", 2 },
+                    { 9, "九", null, 5, "kokono, kokono.tsu", "Chín", "kyuu, ku", "Cửu", 2 },
+                    { 10, "十", null, 5, "tou, to", "Mười", "juu, ji", "Thập", 2 },
+                    { 11, "百", null, 5, "momo", "Trăm", "hyaku", "Bách", 6 },
+                    { 12, "千", null, 5, "chi", "Ngàn", "sen", "Thiên", 3 },
+                    { 13, "万", null, 5, "yorozu", "Mười ngàn", "man, ban", "Vạn", 3 },
+                    { 14, "日", null, 5, "hi, -bi, -ka", "Mặt trời / Ngày", "nichi, jitsu", "Nhật", 4 },
+                    { 15, "月", null, 5, "tsuki", "Mặt trăng / Tháng", "getsu, gatsu", "Nguyệt", 4 },
+                    { 16, "火", null, 5, "hi, -bi, ho-", "Lửa", "ka", "Hỏa", 4 },
+                    { 17, "水", null, 5, "mizu", "Nước", "sui", "Thủy", 4 },
+                    { 18, "木", null, 5, "ki, ko-", "Cây", "moku, boku", "Mộc", 4 },
+                    { 19, "金", null, 5, "kane, kana-, -gane", "Vàng (kim loại)", "kin, kon", "Kim", 8 },
+                    { 20, "土", null, 5, "tsuchi", "Đất", "do, to", "Thổ", 3 },
+                    { 21, "本", null, 5, "moto", "Sách / Gốc", "hon", "Bản", 5 },
+                    { 22, "語", null, 5, "kata.ru, kata.rau", "Ngôn ngữ / Nói", "go", "Ngữ", 14 },
+                    { 23, "人", null, 5, "hito", "Người", "jin, nin", "Nhân", 2 },
+                    { 24, "女", null, 5, "onna, me", "Phụ nữ", "jo, nyo, nyou", "Nữ", 3 },
+                    { 25, "男", null, 5, "otoko, o", "Đàn ông", "dan, nan", "Nam", 7 },
+                    { 26, "子", null, 5, "ko, -ko, ne", "Trẻ con", "shi, su, tsu", "Tử", 3 },
+                    { 27, "友", null, 5, "tomo", "Bạn bè", "yuu", "Hữu", 4 },
+                    { 28, "国", null, 5, "kuni", "Quốc gia", "koku", "Quốc", 8 },
+                    { 29, "学", null, 5, "mana.bu", "Học", "gaku", "Học", 8 },
+                    { 30, "校", null, 5, "kyou", "Trường học", "kou", "Hiệu", 10 },
+                    { 31, "小", null, 5, "chii.sai, ko-, o-, sa-", "Nhỏ", "shou", "Tiểu", 3 },
+                    { 32, "大", null, 5, "oo-, oo.kii, -oo.ini", "Lớn", "dai, tai", "Đại", 3 },
+                    { 33, "少", null, 5, "suku.nai, suko.shi", "Ít", "shou", "Thiểu", 4 },
+                    { 34, "多", null, 5, "oo.i, masa.ni, masa.ru", "Nhiều", "ta", "Đa", 6 },
+                    { 35, "時", null, 5, "toki, -doki", "Thời gian / Giờ", "ji", "Thời", 10 },
+                    { 36, "分", null, 5, "wa.keru, wa.ke, wa.karu", "Phút / Chia", "bun, fun, bu", "Phân", 4 },
+                    { 37, "年", null, 5, "toshi", "Năm", "nen", "Niên", 6 },
+                    { 38, "名", null, 5, "na, -na", "Tên", "mei, myou", "Danh", 6 },
+                    { 39, "前", null, 5, "mae, -mae", "Trước / Phía trước", "zen", "Tiền", 9 },
+                    { 40, "後", null, 5, "nochi, ushi.ro, ato", "Sau / Phía sau", "go, kou", "Hậu", 9 },
+                    { 41, "山", null, 5, "yama", "Núi", "san, sen", "Sơn", 3 },
+                    { 42, "川", null, 5, "kawa", "Sông", "sen", "Xuyên", 3 },
+                    { 43, "花", null, 5, "hana", "Hoa", "ka, ke", "Hoa", 7 },
+                    { 44, "魚", null, 5, "uo, sakana, -zakana", "Cá", "gyo", "Ngư", 11 },
+                    { 45, "上", null, 5, "ue, a.geru, nobo.ru", "Trên", "jou, shou", "Thượng", 3 },
+                    { 46, "中", null, 5, "naka, uchi, ata.ru", "Trong / Giữa", "chuu", "Trung", 4 },
+                    { 47, "下", null, 5, "shita, shimo, sa.geru, kuda.ru", "Dưới", "ka, ge", "Hạ", 3 },
+                    { 48, "左", null, 5, "hidari", "Trái", "sa, sha", "Tả", 5 },
+                    { 49, "右", null, 5, "migi", "Phải", "u, yuu", "Hữu", 5 },
+                    { 50, "外", null, 5, "soto, hoka, hazu.su", "Bên ngoài", "gai, ge", "Ngoại", 5 },
+                    { 51, "天", null, 5, "amatsu, ame, ama-", "Trời / Bầu trời", "ten", "Thiên", 4 },
+                    { 52, "店", null, 5, "mise, tana", "Cửa hàng", "ten", "Điếm", 8 },
+                    { 53, "手", null, 5, "te, te-, -te, ta-", "Tay", "shu, zu", "Thủ", 4 },
+                    { 54, "古", null, 5, "furu.i, furu-, -furu.su", "Cũ", "ko", "Cổ", 5 },
+                    { 55, "新", null, 5, "atara.shii, ara.ta, ara-, nii-", "Mới", "shin", "Tân", 13 },
+                    { 56, "買", null, 5, "ka.u", "Mua", "bai", "Mãi", 12 },
+                    { 57, "生", null, 5, "i.kiru, u.mareru, nama", "Sống / Sinh", "sei, shou", "Sinh", 5 },
+                    { 58, "午", null, 5, "uma", "Trưa", "go", "Ngọ", 4 },
+                    { 59, "口", null, 5, "kuchi", "Miệng", "kou, ku", "Khẩu", 3 },
+                    { 60, "入", null, 5, "hai.ru, i.reru", "Vào", "nyuu, ju", "Nhập", 2 },
+                    { 61, "出", null, 5, "de.ru, da.su", "Ra / Đi ra", "shutsu, sui", "Xuất", 5 },
+                    { 62, "長", null, 5, "naga.i, osa", "Dài", "chou", "Trường", 8 },
+                    { 63, "高", null, 5, "taka.i, taka", "Cao", "kou", "Cao", 10 },
+                    { 64, "円", null, 5, "maru.i", "Yên (tiền Nhật)", "en", "Viên", 4 },
+                    { 65, "北", null, 5, "kita", "Bắc", "hoku", "Bắc", 5 },
+                    { 66, "南", null, 5, "minami", "Nam", "nan, na", "Nam", 9 },
+                    { 67, "東", null, 5, "higashi", "Đông", "tou", "Đông", 8 },
+                    { 68, "西", null, 5, "nishi", "Tây", "sei, sai, su", "Tây", 6 },
+                    { 69, "食", null, 5, "ta.beru, ku.u", "Ăn", "shoku, jiki", "Thực", 9 },
+                    { 70, "飲", null, 5, "no.mu", "Uống", "in, on", "Ẩm", 12 },
+                    { 71, "駅", null, 5, "", "Ga tàu", "eki", "Dịch", 14 },
+                    { 72, "目", null, 5, "me, -me, ma-", "Mắt", "moku, boku", "Mục", 5 },
+                    { 73, "見", null, 5, "mi.ru, mi.eru, mi.seru", "Nhìn", "ken", "Kiến", 7 },
+                    { 74, "耳", null, 5, "mimi", "Tai", "ji", "Nhĩ", 6 },
+                    { 75, "聞", null, 5, "ki.ku, ki.koeru", "Nghe", "bun, mon", "Văn", 14 },
+                    { 76, "足", null, 5, "ashi, ta.riru, ta.su", "Chân", "soku", "Túc", 7 },
+                    { 77, "行", null, 5, "i.ku, okona.u", "Đi", "kou, gyou", "Hành", 6 },
+                    { 78, "来", null, 5, "ku.ru, kita.ru", "Đến", "rai, tai", "Lai", 7 },
+                    { 79, "社", null, 5, "yashiro", "Công ty", "sha", "Xã", 7 },
+                    { 80, "休", null, 5, "yasu.mu, yasu.meru", "Nghỉ ngơi", "kyuu", "Hưu", 6 },
+                    { 81, "車", null, 5, "kuruma", "Xe hơi", "sha", "Xa", 7 },
+                    { 82, "道", null, 5, "michi", "Đường / Cách", "dou, tou", "Đạo", 12 },
+                    { 83, "空", null, 5, "sora, a.ku, kara", "Trống / Bầu trời", "kuu", "Không", 8 },
+                    { 84, "言", null, 5, "i.u, koto", "Từ / Nói", "gen, gon", "Ngôn", 7 },
+                    { 85, "話", null, 5, "hana.su, hanashi", "Nói chuyện", "wa", "Thoại", 13 },
+                    { 86, "説", null, 5, "to.ku", "Đọc (thuyết minh)", "setsu, zei", "Thuyết", 14 },
+                    { 87, "書", null, 5, "ka.ku, -ga.ki", "Viết", "sho", "Thư", 10 },
+                    { 88, "立", null, 5, "ta.tsu, ta.teru", "Đứng", "ritsu, ryuu", "Lập", 5 },
+                    { 89, "母", null, 5, "haha, mo", "Mẹ", "bo", "Mẫu", 5 },
+                    { 90, "父", null, 5, "chichi", "Cha", "fu", "Phụ", 4 },
+                    { 91, "地", null, 5, "", "Đất / Mặt đất", "chi, ji", "Địa", 6 },
+                    { 92, "方", null, 5, "kata, -kata", "Cách / Hướng", "hou", "Phương", 4 },
+                    { 93, "会", null, 5, "a.u, atsuma.ru", "Gặp gỡ", "kai, e", "Hội", 6 },
+                    { 94, "同", null, 5, "ona.ji", "Giống nhau", "dou", "Đồng", 6 },
+                    { 95, "家", null, 5, "ie, uchi", "Nhà", "ka, ke", "Gia", 10 }
                 });
 
             migrationBuilder.InsertData(
@@ -348,31 +591,47 @@ namespace KanjiMaster.Infrastructure.Migrations
 
             migrationBuilder.InsertData(
                 table: "Vocabularies",
-                columns: new[] { "Id", "Meaning", "Reading", "Romaji", "Word" },
-                values: new object[] { 1, "Học sinh, Sinh viên", "がくせい", "gakusei", "学生" });
+                columns: new[] { "Id", "ExampleSentence", "ExampleTranslation", "JlptLevel", "Lesson", "Meaning", "Reading", "Romaji", "Textbook", "Word" },
+                values: new object[] { 1, null, null, 5, null, "Student", "がくせい", "gakusei", null, "学生" });
 
-            migrationBuilder.InsertData(
-                table: "KanjiRadicals",
-                columns: new[] { "KanjiId", "RadicalId" },
-                values: new object[,]
-                {
-                    { 1, 72 },
-                    { 2, 74 },
-                    { 3, 85 },
-                    { 4, 86 },
-                    { 5, 75 },
-                    { 6, 39 },
-                    { 7, 100 }
-                });
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetRoleClaims_RoleId",
+                table: "AspNetRoleClaims",
+                column: "RoleId");
 
-            migrationBuilder.InsertData(
-                table: "KanjiVocabularies",
-                columns: new[] { "KanjiId", "VocabularyId" },
-                values: new object[,]
-                {
-                    { 6, 1 },
-                    { 7, 1 }
-                });
+            migrationBuilder.CreateIndex(
+                name: "RoleNameIndex",
+                table: "AspNetRoles",
+                column: "NormalizedName",
+                unique: true,
+                filter: "[NormalizedName] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetUserClaims_UserId",
+                table: "AspNetUserClaims",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetUserLogins_UserId",
+                table: "AspNetUserLogins",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetUserRoles_RoleId",
+                table: "AspNetUserRoles",
+                column: "RoleId");
+
+            migrationBuilder.CreateIndex(
+                name: "EmailIndex",
+                table: "AspNetUsers",
+                column: "NormalizedEmail");
+
+            migrationBuilder.CreateIndex(
+                name: "UserNameIndex",
+                table: "AspNetUsers",
+                column: "NormalizedUserName",
+                unique: true,
+                filter: "[NormalizedUserName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_KanjiRadicals_RadicalId",
@@ -400,10 +659,31 @@ namespace KanjiMaster.Infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "AspNetRoleClaims");
+
+            migrationBuilder.DropTable(
+                name: "AspNetUserClaims");
+
+            migrationBuilder.DropTable(
+                name: "AspNetUserLogins");
+
+            migrationBuilder.DropTable(
+                name: "AspNetUserRoles");
+
+            migrationBuilder.DropTable(
+                name: "AspNetUserTokens");
+
+            migrationBuilder.DropTable(
                 name: "KanjiRadicals");
 
             migrationBuilder.DropTable(
                 name: "KanjiVocabularies");
+
+            migrationBuilder.DropTable(
+                name: "AspNetRoles");
+
+            migrationBuilder.DropTable(
+                name: "AspNetUsers");
 
             migrationBuilder.DropTable(
                 name: "Radicals");

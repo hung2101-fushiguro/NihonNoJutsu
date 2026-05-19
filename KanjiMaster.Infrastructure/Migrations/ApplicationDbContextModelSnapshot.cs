@@ -35,6 +35,9 @@ namespace KanjiMaster.Infrastructure.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
+                    b.Property<string>("Hint")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("JlptLevel")
                         .HasColumnType("int");
 
@@ -66,39 +69,171 @@ namespace KanjiMaster.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
+                            Character = "一",
+                            JlptLevel = 5,
+                            Kunyomi = "hito, hito.tsu",
+                            Meaning = "Một",
+                            Onyomi = "ichi, itsu",
+                            SinoVietnamese = "Nhất",
+                            StrokeCount = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Character = "二",
+                            JlptLevel = 5,
+                            Kunyomi = "futa, futa.tsu",
+                            Meaning = "Hai",
+                            Onyomi = "ni, ji",
+                            SinoVietnamese = "Nhị",
+                            StrokeCount = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Character = "三",
+                            JlptLevel = 5,
+                            Kunyomi = "mi, mit.tsu",
+                            Meaning = "Ba",
+                            Onyomi = "san",
+                            SinoVietnamese = "Tam",
+                            StrokeCount = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Character = "四",
+                            JlptLevel = 5,
+                            Kunyomi = "yon, yot.tsu, yo",
+                            Meaning = "Bốn",
+                            Onyomi = "shi",
+                            SinoVietnamese = "Tứ",
+                            StrokeCount = 5
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Character = "五",
+                            JlptLevel = 5,
+                            Kunyomi = "itsu, itsu.tsu",
+                            Meaning = "Năm",
+                            Onyomi = "go",
+                            SinoVietnamese = "Ngũ",
+                            StrokeCount = 4
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Character = "六",
+                            JlptLevel = 5,
+                            Kunyomi = "mu, mut.tsu, mui",
+                            Meaning = "Sáu",
+                            Onyomi = "roku",
+                            SinoVietnamese = "Lục",
+                            StrokeCount = 4
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Character = "七",
+                            JlptLevel = 5,
+                            Kunyomi = "nana, nana.tsu, nano",
+                            Meaning = "Bảy",
+                            Onyomi = "shichi",
+                            SinoVietnamese = "Thất",
+                            StrokeCount = 2
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Character = "八",
+                            JlptLevel = 5,
+                            Kunyomi = "ya, yat.tsu, you",
+                            Meaning = "Tám",
+                            Onyomi = "hachi",
+                            SinoVietnamese = "Bát",
+                            StrokeCount = 2
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Character = "九",
+                            JlptLevel = 5,
+                            Kunyomi = "kokono, kokono.tsu",
+                            Meaning = "Chín",
+                            Onyomi = "kyuu, ku",
+                            SinoVietnamese = "Cửu",
+                            StrokeCount = 2
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Character = "十",
+                            JlptLevel = 5,
+                            Kunyomi = "tou, to",
+                            Meaning = "Mười",
+                            Onyomi = "juu, ji",
+                            SinoVietnamese = "Thập",
+                            StrokeCount = 2
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Character = "百",
+                            JlptLevel = 5,
+                            Kunyomi = "momo",
+                            Meaning = "Trăm",
+                            Onyomi = "hyaku",
+                            SinoVietnamese = "Bách",
+                            StrokeCount = 6
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Character = "千",
+                            JlptLevel = 5,
+                            Kunyomi = "chi",
+                            Meaning = "Ngàn",
+                            Onyomi = "sen",
+                            SinoVietnamese = "Thiên",
+                            StrokeCount = 3
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Character = "万",
+                            JlptLevel = 5,
+                            Kunyomi = "yorozu",
+                            Meaning = "Mười ngàn",
+                            Onyomi = "man, ban",
+                            SinoVietnamese = "Vạn",
+                            StrokeCount = 3
+                        },
+                        new
+                        {
+                            Id = 14,
                             Character = "日",
                             JlptLevel = 5,
                             Kunyomi = "hi, -bi, -ka",
-                            Meaning = "Mặt trời, Ngày",
+                            Meaning = "Mặt trời / Ngày",
                             Onyomi = "nichi, jitsu",
                             SinoVietnamese = "Nhật",
                             StrokeCount = 4
                         },
                         new
                         {
-                            Id = 2,
+                            Id = 15,
                             Character = "月",
                             JlptLevel = 5,
                             Kunyomi = "tsuki",
-                            Meaning = "Mặt trăng, Tháng",
+                            Meaning = "Mặt trăng / Tháng",
                             Onyomi = "getsu, gatsu",
                             SinoVietnamese = "Nguyệt",
                             StrokeCount = 4
                         },
                         new
                         {
-                            Id = 3,
-                            Character = "水",
-                            JlptLevel = 5,
-                            Kunyomi = "mizu",
-                            Meaning = "Nước",
-                            Onyomi = "sui",
-                            SinoVietnamese = "Thủy",
-                            StrokeCount = 4
-                        },
-                        new
-                        {
-                            Id = 4,
+                            Id = 16,
                             Character = "火",
                             JlptLevel = 5,
                             Kunyomi = "hi, -bi, ho-",
@@ -109,36 +244,872 @@ namespace KanjiMaster.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 5,
+                            Id = 17,
+                            Character = "水",
+                            JlptLevel = 5,
+                            Kunyomi = "mizu",
+                            Meaning = "Nước",
+                            Onyomi = "sui",
+                            SinoVietnamese = "Thủy",
+                            StrokeCount = 4
+                        },
+                        new
+                        {
+                            Id = 18,
                             Character = "木",
                             JlptLevel = 5,
                             Kunyomi = "ki, ko-",
-                            Meaning = "Cây, Gỗ",
+                            Meaning = "Cây",
                             Onyomi = "moku, boku",
                             SinoVietnamese = "Mộc",
                             StrokeCount = 4
                         },
                         new
                         {
-                            Id = 6,
+                            Id = 19,
+                            Character = "金",
+                            JlptLevel = 5,
+                            Kunyomi = "kane, kana-, -gane",
+                            Meaning = "Vàng (kim loại)",
+                            Onyomi = "kin, kon",
+                            SinoVietnamese = "Kim",
+                            StrokeCount = 8
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Character = "土",
+                            JlptLevel = 5,
+                            Kunyomi = "tsuchi",
+                            Meaning = "Đất",
+                            Onyomi = "do, to",
+                            SinoVietnamese = "Thổ",
+                            StrokeCount = 3
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Character = "本",
+                            JlptLevel = 5,
+                            Kunyomi = "moto",
+                            Meaning = "Sách / Gốc",
+                            Onyomi = "hon",
+                            SinoVietnamese = "Bản",
+                            StrokeCount = 5
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Character = "語",
+                            JlptLevel = 5,
+                            Kunyomi = "kata.ru, kata.rau",
+                            Meaning = "Ngôn ngữ / Nói",
+                            Onyomi = "go",
+                            SinoVietnamese = "Ngữ",
+                            StrokeCount = 14
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Character = "人",
+                            JlptLevel = 5,
+                            Kunyomi = "hito",
+                            Meaning = "Người",
+                            Onyomi = "jin, nin",
+                            SinoVietnamese = "Nhân",
+                            StrokeCount = 2
+                        },
+                        new
+                        {
+                            Id = 24,
+                            Character = "女",
+                            JlptLevel = 5,
+                            Kunyomi = "onna, me",
+                            Meaning = "Phụ nữ",
+                            Onyomi = "jo, nyo, nyou",
+                            SinoVietnamese = "Nữ",
+                            StrokeCount = 3
+                        },
+                        new
+                        {
+                            Id = 25,
+                            Character = "男",
+                            JlptLevel = 5,
+                            Kunyomi = "otoko, o",
+                            Meaning = "Đàn ông",
+                            Onyomi = "dan, nan",
+                            SinoVietnamese = "Nam",
+                            StrokeCount = 7
+                        },
+                        new
+                        {
+                            Id = 26,
+                            Character = "子",
+                            JlptLevel = 5,
+                            Kunyomi = "ko, -ko, ne",
+                            Meaning = "Trẻ con",
+                            Onyomi = "shi, su, tsu",
+                            SinoVietnamese = "Tử",
+                            StrokeCount = 3
+                        },
+                        new
+                        {
+                            Id = 27,
+                            Character = "友",
+                            JlptLevel = 5,
+                            Kunyomi = "tomo",
+                            Meaning = "Bạn bè",
+                            Onyomi = "yuu",
+                            SinoVietnamese = "Hữu",
+                            StrokeCount = 4
+                        },
+                        new
+                        {
+                            Id = 28,
+                            Character = "国",
+                            JlptLevel = 5,
+                            Kunyomi = "kuni",
+                            Meaning = "Quốc gia",
+                            Onyomi = "koku",
+                            SinoVietnamese = "Quốc",
+                            StrokeCount = 8
+                        },
+                        new
+                        {
+                            Id = 29,
                             Character = "学",
                             JlptLevel = 5,
-                            Kunyomi = "mana-bu",
-                            Meaning = "Học tập",
+                            Kunyomi = "mana.bu",
+                            Meaning = "Học",
                             Onyomi = "gaku",
                             SinoVietnamese = "Học",
                             StrokeCount = 8
                         },
                         new
                         {
-                            Id = 7,
+                            Id = 30,
+                            Character = "校",
+                            JlptLevel = 5,
+                            Kunyomi = "kyou",
+                            Meaning = "Trường học",
+                            Onyomi = "kou",
+                            SinoVietnamese = "Hiệu",
+                            StrokeCount = 10
+                        },
+                        new
+                        {
+                            Id = 31,
+                            Character = "小",
+                            JlptLevel = 5,
+                            Kunyomi = "chii.sai, ko-, o-, sa-",
+                            Meaning = "Nhỏ",
+                            Onyomi = "shou",
+                            SinoVietnamese = "Tiểu",
+                            StrokeCount = 3
+                        },
+                        new
+                        {
+                            Id = 32,
+                            Character = "大",
+                            JlptLevel = 5,
+                            Kunyomi = "oo-, oo.kii, -oo.ini",
+                            Meaning = "Lớn",
+                            Onyomi = "dai, tai",
+                            SinoVietnamese = "Đại",
+                            StrokeCount = 3
+                        },
+                        new
+                        {
+                            Id = 33,
+                            Character = "少",
+                            JlptLevel = 5,
+                            Kunyomi = "suku.nai, suko.shi",
+                            Meaning = "Ít",
+                            Onyomi = "shou",
+                            SinoVietnamese = "Thiểu",
+                            StrokeCount = 4
+                        },
+                        new
+                        {
+                            Id = 34,
+                            Character = "多",
+                            JlptLevel = 5,
+                            Kunyomi = "oo.i, masa.ni, masa.ru",
+                            Meaning = "Nhiều",
+                            Onyomi = "ta",
+                            SinoVietnamese = "Đa",
+                            StrokeCount = 6
+                        },
+                        new
+                        {
+                            Id = 35,
+                            Character = "時",
+                            JlptLevel = 5,
+                            Kunyomi = "toki, -doki",
+                            Meaning = "Thời gian / Giờ",
+                            Onyomi = "ji",
+                            SinoVietnamese = "Thời",
+                            StrokeCount = 10
+                        },
+                        new
+                        {
+                            Id = 36,
+                            Character = "分",
+                            JlptLevel = 5,
+                            Kunyomi = "wa.keru, wa.ke, wa.karu",
+                            Meaning = "Phút / Chia",
+                            Onyomi = "bun, fun, bu",
+                            SinoVietnamese = "Phân",
+                            StrokeCount = 4
+                        },
+                        new
+                        {
+                            Id = 37,
+                            Character = "年",
+                            JlptLevel = 5,
+                            Kunyomi = "toshi",
+                            Meaning = "Năm",
+                            Onyomi = "nen",
+                            SinoVietnamese = "Niên",
+                            StrokeCount = 6
+                        },
+                        new
+                        {
+                            Id = 38,
+                            Character = "名",
+                            JlptLevel = 5,
+                            Kunyomi = "na, -na",
+                            Meaning = "Tên",
+                            Onyomi = "mei, myou",
+                            SinoVietnamese = "Danh",
+                            StrokeCount = 6
+                        },
+                        new
+                        {
+                            Id = 39,
+                            Character = "前",
+                            JlptLevel = 5,
+                            Kunyomi = "mae, -mae",
+                            Meaning = "Trước / Phía trước",
+                            Onyomi = "zen",
+                            SinoVietnamese = "Tiền",
+                            StrokeCount = 9
+                        },
+                        new
+                        {
+                            Id = 40,
+                            Character = "後",
+                            JlptLevel = 5,
+                            Kunyomi = "nochi, ushi.ro, ato",
+                            Meaning = "Sau / Phía sau",
+                            Onyomi = "go, kou",
+                            SinoVietnamese = "Hậu",
+                            StrokeCount = 9
+                        },
+                        new
+                        {
+                            Id = 41,
+                            Character = "山",
+                            JlptLevel = 5,
+                            Kunyomi = "yama",
+                            Meaning = "Núi",
+                            Onyomi = "san, sen",
+                            SinoVietnamese = "Sơn",
+                            StrokeCount = 3
+                        },
+                        new
+                        {
+                            Id = 42,
+                            Character = "川",
+                            JlptLevel = 5,
+                            Kunyomi = "kawa",
+                            Meaning = "Sông",
+                            Onyomi = "sen",
+                            SinoVietnamese = "Xuyên",
+                            StrokeCount = 3
+                        },
+                        new
+                        {
+                            Id = 43,
+                            Character = "花",
+                            JlptLevel = 5,
+                            Kunyomi = "hana",
+                            Meaning = "Hoa",
+                            Onyomi = "ka, ke",
+                            SinoVietnamese = "Hoa",
+                            StrokeCount = 7
+                        },
+                        new
+                        {
+                            Id = 44,
+                            Character = "魚",
+                            JlptLevel = 5,
+                            Kunyomi = "uo, sakana, -zakana",
+                            Meaning = "Cá",
+                            Onyomi = "gyo",
+                            SinoVietnamese = "Ngư",
+                            StrokeCount = 11
+                        },
+                        new
+                        {
+                            Id = 45,
+                            Character = "上",
+                            JlptLevel = 5,
+                            Kunyomi = "ue, a.geru, nobo.ru",
+                            Meaning = "Trên",
+                            Onyomi = "jou, shou",
+                            SinoVietnamese = "Thượng",
+                            StrokeCount = 3
+                        },
+                        new
+                        {
+                            Id = 46,
+                            Character = "中",
+                            JlptLevel = 5,
+                            Kunyomi = "naka, uchi, ata.ru",
+                            Meaning = "Trong / Giữa",
+                            Onyomi = "chuu",
+                            SinoVietnamese = "Trung",
+                            StrokeCount = 4
+                        },
+                        new
+                        {
+                            Id = 47,
+                            Character = "下",
+                            JlptLevel = 5,
+                            Kunyomi = "shita, shimo, sa.geru, kuda.ru",
+                            Meaning = "Dưới",
+                            Onyomi = "ka, ge",
+                            SinoVietnamese = "Hạ",
+                            StrokeCount = 3
+                        },
+                        new
+                        {
+                            Id = 48,
+                            Character = "左",
+                            JlptLevel = 5,
+                            Kunyomi = "hidari",
+                            Meaning = "Trái",
+                            Onyomi = "sa, sha",
+                            SinoVietnamese = "Tả",
+                            StrokeCount = 5
+                        },
+                        new
+                        {
+                            Id = 49,
+                            Character = "右",
+                            JlptLevel = 5,
+                            Kunyomi = "migi",
+                            Meaning = "Phải",
+                            Onyomi = "u, yuu",
+                            SinoVietnamese = "Hữu",
+                            StrokeCount = 5
+                        },
+                        new
+                        {
+                            Id = 50,
+                            Character = "外",
+                            JlptLevel = 5,
+                            Kunyomi = "soto, hoka, hazu.su",
+                            Meaning = "Bên ngoài",
+                            Onyomi = "gai, ge",
+                            SinoVietnamese = "Ngoại",
+                            StrokeCount = 5
+                        },
+                        new
+                        {
+                            Id = 51,
+                            Character = "天",
+                            JlptLevel = 5,
+                            Kunyomi = "amatsu, ame, ama-",
+                            Meaning = "Trời / Bầu trời",
+                            Onyomi = "ten",
+                            SinoVietnamese = "Thiên",
+                            StrokeCount = 4
+                        },
+                        new
+                        {
+                            Id = 52,
+                            Character = "店",
+                            JlptLevel = 5,
+                            Kunyomi = "mise, tana",
+                            Meaning = "Cửa hàng",
+                            Onyomi = "ten",
+                            SinoVietnamese = "Điếm",
+                            StrokeCount = 8
+                        },
+                        new
+                        {
+                            Id = 53,
+                            Character = "手",
+                            JlptLevel = 5,
+                            Kunyomi = "te, te-, -te, ta-",
+                            Meaning = "Tay",
+                            Onyomi = "shu, zu",
+                            SinoVietnamese = "Thủ",
+                            StrokeCount = 4
+                        },
+                        new
+                        {
+                            Id = 54,
+                            Character = "古",
+                            JlptLevel = 5,
+                            Kunyomi = "furu.i, furu-, -furu.su",
+                            Meaning = "Cũ",
+                            Onyomi = "ko",
+                            SinoVietnamese = "Cổ",
+                            StrokeCount = 5
+                        },
+                        new
+                        {
+                            Id = 55,
+                            Character = "新",
+                            JlptLevel = 5,
+                            Kunyomi = "atara.shii, ara.ta, ara-, nii-",
+                            Meaning = "Mới",
+                            Onyomi = "shin",
+                            SinoVietnamese = "Tân",
+                            StrokeCount = 13
+                        },
+                        new
+                        {
+                            Id = 56,
+                            Character = "買",
+                            JlptLevel = 5,
+                            Kunyomi = "ka.u",
+                            Meaning = "Mua",
+                            Onyomi = "bai",
+                            SinoVietnamese = "Mãi",
+                            StrokeCount = 12
+                        },
+                        new
+                        {
+                            Id = 57,
                             Character = "生",
                             JlptLevel = 5,
-                            Kunyomi = "i-kiru, u-mu, nama",
-                            Meaning = "Sinh ra, Sống",
+                            Kunyomi = "i.kiru, u.mareru, nama",
+                            Meaning = "Sống / Sinh",
                             Onyomi = "sei, shou",
                             SinoVietnamese = "Sinh",
                             StrokeCount = 5
+                        },
+                        new
+                        {
+                            Id = 58,
+                            Character = "午",
+                            JlptLevel = 5,
+                            Kunyomi = "uma",
+                            Meaning = "Trưa",
+                            Onyomi = "go",
+                            SinoVietnamese = "Ngọ",
+                            StrokeCount = 4
+                        },
+                        new
+                        {
+                            Id = 59,
+                            Character = "口",
+                            JlptLevel = 5,
+                            Kunyomi = "kuchi",
+                            Meaning = "Miệng",
+                            Onyomi = "kou, ku",
+                            SinoVietnamese = "Khẩu",
+                            StrokeCount = 3
+                        },
+                        new
+                        {
+                            Id = 60,
+                            Character = "入",
+                            JlptLevel = 5,
+                            Kunyomi = "hai.ru, i.reru",
+                            Meaning = "Vào",
+                            Onyomi = "nyuu, ju",
+                            SinoVietnamese = "Nhập",
+                            StrokeCount = 2
+                        },
+                        new
+                        {
+                            Id = 61,
+                            Character = "出",
+                            JlptLevel = 5,
+                            Kunyomi = "de.ru, da.su",
+                            Meaning = "Ra / Đi ra",
+                            Onyomi = "shutsu, sui",
+                            SinoVietnamese = "Xuất",
+                            StrokeCount = 5
+                        },
+                        new
+                        {
+                            Id = 62,
+                            Character = "長",
+                            JlptLevel = 5,
+                            Kunyomi = "naga.i, osa",
+                            Meaning = "Dài",
+                            Onyomi = "chou",
+                            SinoVietnamese = "Trường",
+                            StrokeCount = 8
+                        },
+                        new
+                        {
+                            Id = 63,
+                            Character = "高",
+                            JlptLevel = 5,
+                            Kunyomi = "taka.i, taka",
+                            Meaning = "Cao",
+                            Onyomi = "kou",
+                            SinoVietnamese = "Cao",
+                            StrokeCount = 10
+                        },
+                        new
+                        {
+                            Id = 64,
+                            Character = "円",
+                            JlptLevel = 5,
+                            Kunyomi = "maru.i",
+                            Meaning = "Yên (tiền Nhật)",
+                            Onyomi = "en",
+                            SinoVietnamese = "Viên",
+                            StrokeCount = 4
+                        },
+                        new
+                        {
+                            Id = 65,
+                            Character = "北",
+                            JlptLevel = 5,
+                            Kunyomi = "kita",
+                            Meaning = "Bắc",
+                            Onyomi = "hoku",
+                            SinoVietnamese = "Bắc",
+                            StrokeCount = 5
+                        },
+                        new
+                        {
+                            Id = 66,
+                            Character = "南",
+                            JlptLevel = 5,
+                            Kunyomi = "minami",
+                            Meaning = "Nam",
+                            Onyomi = "nan, na",
+                            SinoVietnamese = "Nam",
+                            StrokeCount = 9
+                        },
+                        new
+                        {
+                            Id = 67,
+                            Character = "東",
+                            JlptLevel = 5,
+                            Kunyomi = "higashi",
+                            Meaning = "Đông",
+                            Onyomi = "tou",
+                            SinoVietnamese = "Đông",
+                            StrokeCount = 8
+                        },
+                        new
+                        {
+                            Id = 68,
+                            Character = "西",
+                            JlptLevel = 5,
+                            Kunyomi = "nishi",
+                            Meaning = "Tây",
+                            Onyomi = "sei, sai, su",
+                            SinoVietnamese = "Tây",
+                            StrokeCount = 6
+                        },
+                        new
+                        {
+                            Id = 69,
+                            Character = "食",
+                            JlptLevel = 5,
+                            Kunyomi = "ta.beru, ku.u",
+                            Meaning = "Ăn",
+                            Onyomi = "shoku, jiki",
+                            SinoVietnamese = "Thực",
+                            StrokeCount = 9
+                        },
+                        new
+                        {
+                            Id = 70,
+                            Character = "飲",
+                            JlptLevel = 5,
+                            Kunyomi = "no.mu",
+                            Meaning = "Uống",
+                            Onyomi = "in, on",
+                            SinoVietnamese = "Ẩm",
+                            StrokeCount = 12
+                        },
+                        new
+                        {
+                            Id = 71,
+                            Character = "駅",
+                            JlptLevel = 5,
+                            Kunyomi = "",
+                            Meaning = "Ga tàu",
+                            Onyomi = "eki",
+                            SinoVietnamese = "Dịch",
+                            StrokeCount = 14
+                        },
+                        new
+                        {
+                            Id = 72,
+                            Character = "目",
+                            JlptLevel = 5,
+                            Kunyomi = "me, -me, ma-",
+                            Meaning = "Mắt",
+                            Onyomi = "moku, boku",
+                            SinoVietnamese = "Mục",
+                            StrokeCount = 5
+                        },
+                        new
+                        {
+                            Id = 73,
+                            Character = "見",
+                            JlptLevel = 5,
+                            Kunyomi = "mi.ru, mi.eru, mi.seru",
+                            Meaning = "Nhìn",
+                            Onyomi = "ken",
+                            SinoVietnamese = "Kiến",
+                            StrokeCount = 7
+                        },
+                        new
+                        {
+                            Id = 74,
+                            Character = "耳",
+                            JlptLevel = 5,
+                            Kunyomi = "mimi",
+                            Meaning = "Tai",
+                            Onyomi = "ji",
+                            SinoVietnamese = "Nhĩ",
+                            StrokeCount = 6
+                        },
+                        new
+                        {
+                            Id = 75,
+                            Character = "聞",
+                            JlptLevel = 5,
+                            Kunyomi = "ki.ku, ki.koeru",
+                            Meaning = "Nghe",
+                            Onyomi = "bun, mon",
+                            SinoVietnamese = "Văn",
+                            StrokeCount = 14
+                        },
+                        new
+                        {
+                            Id = 76,
+                            Character = "足",
+                            JlptLevel = 5,
+                            Kunyomi = "ashi, ta.riru, ta.su",
+                            Meaning = "Chân",
+                            Onyomi = "soku",
+                            SinoVietnamese = "Túc",
+                            StrokeCount = 7
+                        },
+                        new
+                        {
+                            Id = 77,
+                            Character = "行",
+                            JlptLevel = 5,
+                            Kunyomi = "i.ku, okona.u",
+                            Meaning = "Đi",
+                            Onyomi = "kou, gyou",
+                            SinoVietnamese = "Hành",
+                            StrokeCount = 6
+                        },
+                        new
+                        {
+                            Id = 78,
+                            Character = "来",
+                            JlptLevel = 5,
+                            Kunyomi = "ku.ru, kita.ru",
+                            Meaning = "Đến",
+                            Onyomi = "rai, tai",
+                            SinoVietnamese = "Lai",
+                            StrokeCount = 7
+                        },
+                        new
+                        {
+                            Id = 79,
+                            Character = "社",
+                            JlptLevel = 5,
+                            Kunyomi = "yashiro",
+                            Meaning = "Công ty",
+                            Onyomi = "sha",
+                            SinoVietnamese = "Xã",
+                            StrokeCount = 7
+                        },
+                        new
+                        {
+                            Id = 80,
+                            Character = "休",
+                            JlptLevel = 5,
+                            Kunyomi = "yasu.mu, yasu.meru",
+                            Meaning = "Nghỉ ngơi",
+                            Onyomi = "kyuu",
+                            SinoVietnamese = "Hưu",
+                            StrokeCount = 6
+                        },
+                        new
+                        {
+                            Id = 81,
+                            Character = "車",
+                            JlptLevel = 5,
+                            Kunyomi = "kuruma",
+                            Meaning = "Xe hơi",
+                            Onyomi = "sha",
+                            SinoVietnamese = "Xa",
+                            StrokeCount = 7
+                        },
+                        new
+                        {
+                            Id = 82,
+                            Character = "道",
+                            JlptLevel = 5,
+                            Kunyomi = "michi",
+                            Meaning = "Đường / Cách",
+                            Onyomi = "dou, tou",
+                            SinoVietnamese = "Đạo",
+                            StrokeCount = 12
+                        },
+                        new
+                        {
+                            Id = 83,
+                            Character = "空",
+                            JlptLevel = 5,
+                            Kunyomi = "sora, a.ku, kara",
+                            Meaning = "Trống / Bầu trời",
+                            Onyomi = "kuu",
+                            SinoVietnamese = "Không",
+                            StrokeCount = 8
+                        },
+                        new
+                        {
+                            Id = 84,
+                            Character = "言",
+                            JlptLevel = 5,
+                            Kunyomi = "i.u, koto",
+                            Meaning = "Từ / Nói",
+                            Onyomi = "gen, gon",
+                            SinoVietnamese = "Ngôn",
+                            StrokeCount = 7
+                        },
+                        new
+                        {
+                            Id = 85,
+                            Character = "話",
+                            JlptLevel = 5,
+                            Kunyomi = "hana.su, hanashi",
+                            Meaning = "Nói chuyện",
+                            Onyomi = "wa",
+                            SinoVietnamese = "Thoại",
+                            StrokeCount = 13
+                        },
+                        new
+                        {
+                            Id = 86,
+                            Character = "説",
+                            JlptLevel = 5,
+                            Kunyomi = "to.ku",
+                            Meaning = "Đọc (thuyết minh)",
+                            Onyomi = "setsu, zei",
+                            SinoVietnamese = "Thuyết",
+                            StrokeCount = 14
+                        },
+                        new
+                        {
+                            Id = 87,
+                            Character = "書",
+                            JlptLevel = 5,
+                            Kunyomi = "ka.ku, -ga.ki",
+                            Meaning = "Viết",
+                            Onyomi = "sho",
+                            SinoVietnamese = "Thư",
+                            StrokeCount = 10
+                        },
+                        new
+                        {
+                            Id = 88,
+                            Character = "立",
+                            JlptLevel = 5,
+                            Kunyomi = "ta.tsu, ta.teru",
+                            Meaning = "Đứng",
+                            Onyomi = "ritsu, ryuu",
+                            SinoVietnamese = "Lập",
+                            StrokeCount = 5
+                        },
+                        new
+                        {
+                            Id = 89,
+                            Character = "母",
+                            JlptLevel = 5,
+                            Kunyomi = "haha, mo",
+                            Meaning = "Mẹ",
+                            Onyomi = "bo",
+                            SinoVietnamese = "Mẫu",
+                            StrokeCount = 5
+                        },
+                        new
+                        {
+                            Id = 90,
+                            Character = "父",
+                            JlptLevel = 5,
+                            Kunyomi = "chichi",
+                            Meaning = "Cha",
+                            Onyomi = "fu",
+                            SinoVietnamese = "Phụ",
+                            StrokeCount = 4
+                        },
+                        new
+                        {
+                            Id = 91,
+                            Character = "地",
+                            JlptLevel = 5,
+                            Kunyomi = "",
+                            Meaning = "Đất / Mặt đất",
+                            Onyomi = "chi, ji",
+                            SinoVietnamese = "Địa",
+                            StrokeCount = 6
+                        },
+                        new
+                        {
+                            Id = 92,
+                            Character = "方",
+                            JlptLevel = 5,
+                            Kunyomi = "kata, -kata",
+                            Meaning = "Cách / Hướng",
+                            Onyomi = "hou",
+                            SinoVietnamese = "Phương",
+                            StrokeCount = 4
+                        },
+                        new
+                        {
+                            Id = 93,
+                            Character = "会",
+                            JlptLevel = 5,
+                            Kunyomi = "a.u, atsuma.ru",
+                            Meaning = "Gặp gỡ",
+                            Onyomi = "kai, e",
+                            SinoVietnamese = "Hội",
+                            StrokeCount = 6
+                        },
+                        new
+                        {
+                            Id = 94,
+                            Character = "同",
+                            JlptLevel = 5,
+                            Kunyomi = "ona.ji",
+                            Meaning = "Giống nhau",
+                            Onyomi = "dou",
+                            SinoVietnamese = "Đồng",
+                            StrokeCount = 6
+                        },
+                        new
+                        {
+                            Id = 95,
+                            Character = "家",
+                            JlptLevel = 5,
+                            Kunyomi = "ie, uchi",
+                            Meaning = "Nhà",
+                            Onyomi = "ka, ke",
+                            SinoVietnamese = "Gia",
+                            StrokeCount = 10
                         });
                 });
 
@@ -155,43 +1126,6 @@ namespace KanjiMaster.Infrastructure.Migrations
                     b.HasIndex("RadicalId");
 
                     b.ToTable("KanjiRadicals");
-
-                    b.HasData(
-                        new
-                        {
-                            KanjiId = 1,
-                            RadicalId = 72
-                        },
-                        new
-                        {
-                            KanjiId = 2,
-                            RadicalId = 74
-                        },
-                        new
-                        {
-                            KanjiId = 3,
-                            RadicalId = 85
-                        },
-                        new
-                        {
-                            KanjiId = 4,
-                            RadicalId = 86
-                        },
-                        new
-                        {
-                            KanjiId = 5,
-                            RadicalId = 75
-                        },
-                        new
-                        {
-                            KanjiId = 6,
-                            RadicalId = 39
-                        },
-                        new
-                        {
-                            KanjiId = 7,
-                            RadicalId = 100
-                        });
                 });
 
             modelBuilder.Entity("KanjiMaster.Domain.Entities.KanjiVocabulary", b =>
@@ -207,18 +1141,6 @@ namespace KanjiMaster.Infrastructure.Migrations
                     b.HasIndex("VocabularyId");
 
                     b.ToTable("KanjiVocabularies");
-
-                    b.HasData(
-                        new
-                        {
-                            KanjiId = 6,
-                            VocabularyId = 1
-                        },
-                        new
-                        {
-                            KanjiId = 7,
-                            VocabularyId = 1
-                        });
                 });
 
             modelBuilder.Entity("KanjiMaster.Domain.Entities.Radical", b =>
@@ -1971,6 +2893,18 @@ namespace KanjiMaster.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ExampleSentence")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ExampleTranslation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("JlptLevel")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Lesson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Meaning")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -1983,6 +2917,9 @@ namespace KanjiMaster.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Textbook")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Word")
                         .IsRequired()
@@ -1999,7 +2936,8 @@ namespace KanjiMaster.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
-                            Meaning = "Học sinh, Sinh viên",
+                            JlptLevel = 5,
+                            Meaning = "Student",
                             Reading = "がくせい",
                             Romaji = "gakusei",
                             Word = "学生"

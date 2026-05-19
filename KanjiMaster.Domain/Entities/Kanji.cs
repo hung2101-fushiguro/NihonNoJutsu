@@ -26,6 +26,8 @@ namespace KanjiMaster.Domain.Entities
 
         // Total number of strokes to draw the character
         public int StrokeCount { get; set; }
+        // Optional hint or mnemonic to help remember the Kanji
+        public string? Hint { get; set; }
         public ICollection<KanjiVocabulary> KanjiVocabularies { get; set; } = new List<KanjiVocabulary>();
         public ICollection<KanjiRadical> KanjiRadicals { get; set; } = new List<KanjiRadical>();
     }

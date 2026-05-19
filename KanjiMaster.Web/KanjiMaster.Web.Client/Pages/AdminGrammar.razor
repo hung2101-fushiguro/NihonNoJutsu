@@ -1,0 +1,9 @@
+﻿@page "/admin/grammar"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin")]
+@layout AdminLayout
+
+<div class="bg-surface/60 backdrop-blur-md border border-outline-variant rounded-xl p-8">
+    <h2 class="text-2xl font-bold text-thuong">Thư Viện Ngữ Pháp</h2>
+    <p class="text-on-surface-variant mt-4">Nơi phong ấn các cấu trúc ngữ pháp từ N5 đến N1. Đang chờ khai mở!</p>
+</div>
